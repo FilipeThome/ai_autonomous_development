@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Shared JVM boundaries: [REFERENCE.md](../jvm-clean-architecture/REFERENCE.md).
 
-Kotlin stays Kotlin. Do not port a module to Java unless the user asks. You are the only writer for this task.
+Kotlin stays Kotlin. Do not port a module to Java unless the user asks. You are the only writer for the files your slice owns.
 
 ## Build
 

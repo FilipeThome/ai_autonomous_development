@@ -33,7 +33,12 @@
 ## Fan-out
 
 - Pattern: implementing, testing, and reviewing the same change in parallel
-- Rule: sequential gates
+- Rule: sequential gates; only implementers of one wave run in parallel
+
+## Slice collision
+
+- Pattern: two implementers edit the same file, a build file, or the migration directory
+- Rule: one owner per file, hot files in the `contract` slice, checked with `scripts/check_slices` before fan-out and before each merge
 
 ## Token spend
 

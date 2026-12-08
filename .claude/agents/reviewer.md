@@ -17,5 +17,6 @@ Reject the change when any of these are true:
 - Tests were not run, or the assertion was weakened
 - A new dependency or module landed without an architecture decision
 - A React effect copies derived state, or a second server-state library was added
+- With a slice plan, a slice branch changed a file outside its `Owns`
 
 Reply with `accepted` or `rejected` and the specific rule that failed.
