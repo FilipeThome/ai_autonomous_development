@@ -60,9 +60,13 @@ powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md
 powershell -File scripts/set_caveman.ps1 -Level full
 powershell -File scripts/sync_hosts.ps1
 powershell -File scripts/setup_hooks.ps1
+powershell -File scripts/install_user.ps1
+powershell -File scripts/install_user.ps1 -Check
 ```
 
-`scripts/run_delivery.sh -Task "<task>"` prints the same gates. Add `-LogFile` when the task starts from a log. Add `-Plan` for tier M or L to check ownership and print the waves. `scripts/check_slices.sh`, `scripts/validate_framework.sh`, `scripts/setup_rtk.sh`, and `scripts/set_caveman.sh` mirror their PowerShell scripts. The scripts print plans. They do not launch a model. After changing a skill or a Claude agent, run `scripts/sync_hosts.ps1` or `scripts/sync_hosts.sh` to regenerate `.grok/skills/` and `.gemini/agents/`. After `scripts/setup_hooks.ps1`, the git pre-commit hook does this and runs both validators on every commit.
+`scripts/install_user.ps1` installs the skills, agents, MCP servers, and RTK hooks for the local user's Claude Code and Cursor. The README explains each step. The git hooks refresh that install after it exists.
+
+`scripts/run_delivery.sh -Task "<task>"` prints the same gates. Add `-LogFile` when the task starts from a log. Add `-Plan` for tier M or L to check ownership and print the waves. `scripts/check_slices.sh`, `scripts/validate_framework.sh`, `scripts/setup_rtk.sh`, `scripts/set_caveman.sh`, and `scripts/install_user.sh` mirror their PowerShell scripts. The scripts print plans. They do not launch a model. After changing a skill or a Claude agent, run `scripts/sync_hosts.ps1` or `scripts/sync_hosts.sh` to regenerate `.grok/skills/` and `.gemini/agents/`. After `scripts/setup_hooks.ps1`, the git pre-commit hook does this and runs both validators on every commit.
 
 ## Models
 

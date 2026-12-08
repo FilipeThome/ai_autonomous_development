@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Refreshes the user-level Claude Code and Cursor install after a pull, so new or removed skills and agents reach both hosts.
+set -uo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+bash scripts/install_user.sh --if-installed >/dev/null || echo "post-merge: scripts/install_user.sh failed; rerun it by hand." >&2
+exit 0

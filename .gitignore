@@ -7,3 +7,5 @@
 out/
 .rtk/
 __pycache__/
+.token-optimizer/
+Claude outputs/
