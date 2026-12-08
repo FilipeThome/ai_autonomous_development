@@ -25,6 +25,10 @@ Boundaries: which modules may change
 Data flow: who calls whom
 Unchanged: what this change must not rewrite
 Risk: one concrete risk and how the test will catch it
+Tier: S | M | L
+Slices: none for tier S; otherwise the plan from .agents/skills/parallel-delivery/PLAN_TEMPLATE.md
 ```
+
+For tier M or L, approve only when every file the change touches has exactly one owning slice and `check_slices` accepts the plan.
 
 If the boundary is unclear, the decision is `changes required`. Do not invent a module layout the repository does not already use.

@@ -9,15 +9,17 @@ Read `memory/memory.md`, `memory/context.md`, `memory/error_patterns.md`, and `m
 ## Orchestration
 
 1. Classify the task: question, small fix, feature, or incident.
-2. Large work needs an architecture decision before code. Large work is a new module, a public API, persistence, security, or a cross-stack change.
-3. A small fix inside an existing boundary does not need a new design.
-4. An incident with a log runs diagnostics before the implementer.
-5. One implementer writes the change. Kotlin stays Kotlin unless the user asks for a port.
-6. Run the real test command. Review only after it passes.
-7. Stop when the reviewer accepts. Stop and re-plan when the boundary is unclear.
-8. When a mistake should not recur, add one rule to memory.
+2. Size it by the boundaries and stacks it touches: tier S, M, or L. The table is in `.agents/skills/parallel-delivery/SKILL.md`.
+3. Large work needs an architecture decision before code. Large work is a new module, a public API, persistence, security, or a cross-stack change. Tier M and L also need a slice plan in which every file has one owner.
+4. A small fix inside an existing boundary does not need a new design.
+5. An incident with a log runs diagnostics before the implementer.
+6. Tier S has one implementer. Tier M and L have one implementer per slice, each in its own worktree, editing only the files its slice owns. An implementer that needs more returns `split` or `blocked` instead of editing outside its slice. Kotlin stays Kotlin unless the user asks for a port.
+7. The integrator merges slices in wave order. A merge conflict sends the plan back to the architect.
+8. Run the real test command on the integrated change. Review only after it passes.
+9. Stop when the reviewer accepts. Stop and re-plan when the boundary is unclear.
+10. When a mistake should not recur, add one rule to memory.
 
-Gates are sequential.
+Gates are sequential. Only implementers run in parallel, and only on slices whose files do not overlap.
 
 ## Stacks
 
@@ -42,9 +44,11 @@ Those templates are not contracts for this repository. Build and test commands l
 ```powershell
 powershell -File scripts/validate_framework.ps1
 powershell -File scripts/run_delivery.ps1 -Task "<task>"
+powershell -File scripts/run_delivery.ps1 -Task "<task>" -Plan .agents/plans/<task-id>.md
+powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md
 ```
 
-`scripts/run_delivery.sh -Task "<task>"` prints the same gates. Add `-LogFile` when the task starts from a log. Both scripts print the plan. They do not launch a model.
+`scripts/run_delivery.sh -Task "<task>"` prints the same gates. Add `-LogFile` when the task starts from a log. Add `-Plan` for tier M or L to check ownership and print the waves. `scripts/check_slices.sh` mirrors `check_slices.ps1`. The scripts print plans. They do not launch a model.
 
 ## Models
 

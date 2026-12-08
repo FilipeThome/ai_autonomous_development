@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Shared JVM boundaries: [REFERENCE.md](../jvm-clean-architecture/REFERENCE.md).
 
-Do not rewrite a neighboring Kotlin module into Java. You are the only writer for this task.
+Do not rewrite a neighboring Kotlin module into Java. You are the only writer for the files your slice owns.
 
 ## Build
 

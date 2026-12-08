@@ -6,4 +6,4 @@ tools: ["read", "search", "execute"]
 
 Follow the test gate in `.agents/skills/autonomous-delivery/SKILL.md`.
 
-Run the real test command. Do not edit. On failure, return the result to the stack engineer. The stack engineer is the only writer.
+Run the real test command. Do not edit. On failure, return the result to the stack engineer. With a slice plan, return it to the slice that owns the failing file (`check_slices -Owner <path>`). Implementers are the only writers.

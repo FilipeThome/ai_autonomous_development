@@ -40,6 +40,9 @@ $required = @(
     "scripts/run_delivery.ps1",
     "scripts/run_delivery.sh",
     "scripts/setup_rtk.ps1",
+    "scripts/check_slices.ps1",
+    "scripts/check_slices.sh",
+    ".agents/skills/parallel-delivery/PLAN_TEMPLATE.md",
     ".idea/ai_autonomous_development.iml",
     ".idea/.name",
     ".claude/agents/architect.md",
@@ -49,6 +52,7 @@ $required = @(
     ".claude/agents/test_engineer.md",
     ".claude/agents/reviewer.md",
     ".claude/agents/diagnostics.md",
+    ".claude/agents/integrator.md",
     ".claude/commands/deliver.md",
     ".github/agents/architect.agent.md",
     ".github/agents/kotlin-engineer.agent.md",
@@ -57,6 +61,7 @@ $required = @(
     ".github/agents/test-engineer.agent.md",
     ".github/agents/reviewer.agent.md",
     ".github/agents/diagnostics.agent.md",
+    ".github/agents/integrator.agent.md",
     "ai/tickets/ticket_processor.md",
     "ai/refactoring/auto_refactor.md",
     "ai/observability/diagnostics.md",
@@ -76,7 +81,8 @@ $skills = @(
     "react-frontend",
     "diagnostics-self-heal",
     "token-economy",
-    "rigorous-review"
+    "rigorous-review",
+    "parallel-delivery"
 )
 
 foreach ($name in $skills) {
@@ -215,6 +221,36 @@ foreach ($stageFile in @("CODE_REVIEW.md", "SECURITY_REVIEW.md", "LANGUAGE_HAZAR
     $stageText = Get-Content -LiteralPath (Join-Path $root ".agents/skills/rigorous-review/$stageFile") -Raw
     if ($stageText -notmatch "blocker") {
         throw "rigorous-review $stageFile missing blocker"
+    }
+}
+
+$checkSlices = Join-Path $root "scripts/check_slices.ps1"
+$template = Join-Path $root ".agents/skills/parallel-delivery/PLAN_TEMPLATE.md"
+$accepted = & $checkSlices -Plan $template -Waves
+if ($LASTEXITCODE -ne 0 -or (($accepted -join "`n") -notmatch "Wave 2: order-service, order-web")) {
+    throw "check_slices must accept PLAN_TEMPLATE.md and run contract alone in wave 1"
+}
+$owner = & $checkSlices -Plan $template -Owner "order-core/src/main/kotlin/Order.kt"
+if ($owner -ne "order-service") {
+    throw "check_slices -Owner must name the owning slice"
+}
+$overlapPlan = Join-Path ([System.IO.Path]::GetTempPath()) "check_slices_overlap_$PID.md"
+try {
+    (Get-Content -LiteralPath $template -Raw) -replace "web/src/features/order/\*\*", "order-core/src/web/**" |
+        Set-Content -LiteralPath $overlapPlan
+    & $checkSlices -Plan $overlapPlan 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        throw "check_slices must reject slices with overlapping Owns"
+    }
+}
+finally {
+    Remove-Item -LiteralPath $overlapPlan -ErrorAction SilentlyContinue
+}
+
+$parallelSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/parallel-delivery/SKILL.md") -Raw
+foreach ($needle in @("split:", "blocked:", "contract", "worktree", "check_slices")) {
+    if ($parallelSkill -notmatch [regex]::Escape($needle)) {
+        throw "parallel-delivery skill missing $needle"
     }
 }
 

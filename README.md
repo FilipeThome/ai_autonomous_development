@@ -13,10 +13,11 @@ This repository is the framework, not a sample application. The contract is [`AG
 | Feature | What it gives you |
 | --- | --- |
 | One contract | `AGENTS.md` is the full policy. Adapter files only route to it. |
-| Sequential gates | Architecture, one implementer, tests, then review. The next gate starts after the current one passes. |
+| Sequential gates | Architecture, implementation, tests, then review. The next gate starts after the current one passes. |
+| Parallel implementers | Work is sized tier S, M, or L. Tier M and L split into slices with disjoint file ownership, one implementer per slice in its own worktree, merged wave by wave. |
 | Three stacks | Kotlin and Spring Boot, Java and Spring Boot, and React, each with a skill and a copyable template. |
 | Skills | Procedures live only in `.agents/skills/`. Routing files name which one to read. |
-| One-gate agents | Claude and Copilot each have an architect, three stack engineers, a test engineer, a reviewer, and diagnostics. |
+| One-gate agents | Claude and Copilot each have an architect, three stack engineers, an integrator, a test engineer, a reviewer, and diagnostics. |
 | Incident path | A log or a failing command is diagnosed before anyone edits, then fixed with a regression test. |
 | Playbooks | Ticket intake, behavior-preserving refactor, diagnostics, self-healing, and learning. |
 | Strict review | A code-review stage and a security-review stage. Accept requires both to pass. |
@@ -31,6 +32,7 @@ Scripts print a plan. They do not launch a model, and nothing in this repo names
 - A host that reads `AGENTS.md`: Cursor, Claude Code, Codex, Copilot, Gemini CLI, Jules, or Windsurf.
 - PowerShell for `scripts/*.ps1` on Windows. Bash for `scripts/run_delivery.sh`.
 - Node.js on `PATH` so `npx` can start the MCP servers.
+- Git with `git worktree` for tier M or L work, where each parallel implementer gets its own worktree.
 - Optional: [Rust Token Killer](https://github.com/rtk-ai/rtk) on `PATH`. The hooks no-op until `rtk` exists. Confirm the binary with `rtk gain` so it is Rust Token Killer and not the unrelated Rust Type Kit package.
 
 ## Quick start
@@ -55,7 +57,13 @@ An incident starts from the log:
 powershell -File scripts/run_delivery.ps1 -Task "describe the failure" -LogFile .\failure.log
 ```
 
-`scripts/run_delivery.sh` takes the same `-Task` and `-LogFile` (`--task` and `--log-file` also work). Diagnostics is gate 0 only when a log path is set.
+Work across several boundaries starts from a slice plan. This checks the plan and prints the waves and worktree commands:
+
+```powershell
+powershell -File scripts/run_delivery.ps1 -Task "describe the change" -Plan .agents/plans/<task-id>.md
+```
+
+`scripts/run_delivery.sh` takes the same `-Task`, `-LogFile`, and `-Plan` (`--task`, `--log-file`, and `--plan` also work). Diagnostics is gate 0 only when a log path is set.
 
 Check RTK:
 
@@ -75,6 +83,7 @@ Tell the host the outcome in plain language. It classifies the task, then walks 
 | Asking a question | The agent answers and stops. No design gate, no edit. |
 | A small fix inside one existing boundary | Implementation, then the real test command, then review. |
 | A feature, a new module, a public API, persistence, security, or a cross-stack change | Architecture first. Code starts after the decision is `approved`. |
+| Work across two or more independent boundaries | Tier M or L. The architect returns a slice plan, implementers run in parallel on their own files, and the integrator merges. |
 | A red command, a CI log, or a stack trace | Diagnostics states one root cause, then the implementer applies the smallest fix and a regression test. |
 | A refactor | Structure changes only while a behavior-preserving test is already green. |
 | A code review or a security review | Review only. The agent does not edit the change under review. |
@@ -94,7 +103,11 @@ powershell -File scripts/validate_framework.ps1
 Review the current diff. Run the code-review stage, then the security-review stage.
 ```
 
-In Claude Code, `/deliver` follows `AGENTS.md` and `.agents/skills/autonomous-delivery/SKILL.md`. `/devin` follows the same command and keeps the gates sequential.
+```text
+Add order creation across the Kotlin service and the React form. Size it, split it into slices, and run the implementers in parallel.
+```
+
+In Claude Code, `/deliver` follows `AGENTS.md` and `.agents/skills/autonomous-delivery/SKILL.md`. `/devin` follows the same command and keeps the gates sequential. Only implementers of one wave run in parallel.
 
 ### Definition of done
 
@@ -114,6 +127,7 @@ Copy these into the application (or the monorepo root):
 
 - `memory/` including `memory/cache.md`
 - `.agents/skills/`
+- `scripts/check_slices.ps1` and `scripts/check_slices.sh` when work will run with parallel implementers. Plans go in `.agents/plans/`.
 - `.cursor/mcp.json`, `.mcp.json`, and `.vscode/mcp.json`
 - `.cursor/hooks.json` and `.cursor/hooks/rtk-rewrite.ps1` when shell output should be compressed in Cursor
 - `.claude/hooks/rtk-rewrite.ps1` and the hook block in `.claude/settings.json` when using Claude Code
@@ -131,15 +145,101 @@ Replace the facts in `memory/cache.md` with facts about that application. Keep t
 
 ## How a change is delivered
 
-Gates run in order. One implementer writes. Tests do not edit production code; a failure goes back to that implementer. Review starts only after the suite is green.
+Gates run in order. Each implementer writes only the files its slice owns. Tests do not edit production code; a failure goes back to the implementer that owns the failing file. Review starts only after the suite is green.
 
 0. **Diagnostics**, only when the task includes a log or a failing command. Read `ai/observability/diagnostics.md` and `.agents/skills/diagnostics-self-heal/SKILL.md`.
-1. **Architect**, except for a question or a small fix inside an existing boundary. Reply shape is in `.agents/skills/architecture-review/SKILL.md`. `changes required` stops the work.
-2. **Implement** with `kotlin-engineer`, `java-engineer`, or `react-engineer`. Existing Kotlin stays Kotlin unless you ask for a port.
-3. **Test** with the command in the target application's `AGENTS.md`. This framework's command is `powershell -File scripts/validate_framework.ps1`.
+1. **Architect**, except for a question or a small fix inside an existing boundary. Reply shape is in `.agents/skills/architecture-review/SKILL.md`. The reply sizes the work as tier S, M, or L, and includes a slice plan for M and L. `changes required` or a rejected plan stops the work.
+2. **Implement** with `kotlin-engineer`, `java-engineer`, or `react-engineer`. Existing Kotlin stays Kotlin unless you ask for a port. For tier M or L, one implementer per slice runs in parallel. See [Parallel implementers](#parallel-implementers).
+
+   **Integrate**, tier M or L only. The `integrator` checks each slice branch and merges wave by wave. It does not edit code.
+3. **Test** with the command in the target application's `AGENTS.md`, on the merged branch when there are slices. This framework's command is `powershell -File scripts/validate_framework.ps1`.
 4. **Review**. The delivery reviewer rejects architecture, test, or memory-rule failures. A request for a code review or a security review also runs `.agents/skills/rigorous-review/SKILL.md`.
 
 Use the host's strongest model for architecture and review. Use the host's selected model for everything else. Do not hardcode a vendor.
+
+## Parallel implementers
+
+The implement gate scales with the size of the work. Architecture, tests, and review do not fan out.
+
+| Tier | When | Implementers |
+| --- | --- | --- |
+| S | One boundary, one stack | 1 |
+| M | Two or three independent boundaries, or two stacks | 2 to 3 |
+| L | Four or more boundaries, or a new contract shared by several boundaries | 3 to 5 |
+
+1. The architect writes `.agents/plans/<task-id>.md` from `.agents/skills/parallel-delivery/PLAN_TEMPLATE.md`. Each slice names its `Agent`, the globs it `Owns`, and the slices it `Depends` on.
+2. `scripts/check_slices.ps1 -Plan <plan>` rejects overlapping ownership, unknown or cyclic dependencies, and more slices than the tier allows.
+3. Hot files (build files, lockfiles, configuration, migrations, registries, shared DTOs and ports) belong to one `contract` slice. It runs alone in wave 1 and merges first.
+4. Each slice runs in its own worktree on `agent/<task-id>/<slice>`. `-Waves` prints the waves and the `git worktree add` commands.
+5. An implementer that finds its slice too large replies `split` with disjoint sub-slices. One that needs a file outside its slice replies `blocked` and does not edit it. The orchestrator amends the plan and checks it again.
+6. The integrator runs `check_slices -Slice <slice>` on each branch and merges wave by wave. A conflict means the plan was wrong, so it goes back to the architect.
+7. Tests and review run once on the merged branch. `check_slices -Owner <path>` names the slice that fixes a failure.
+
+```powershell
+powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md -Waves
+powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md -Slice <slice> -Base <integration-branch>
+powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md -Owner <path>
+```
+
+`scripts/check_slices.sh` takes the same arguments.
+
+### Plan file
+
+The plan is committed on the integration branch before any worktree exists, so every implementer reads the same version.
+
+```markdown
+# Plan: order-create
+
+Base: feature/order-create
+Tier: M
+
+## Slice: contract
+Agent: kotlin-engineer
+Owns: order-api/src/main/kotlin/com/acme/order/port/**, build.gradle.kts, src/main/resources/db/migration/**
+Depends: -
+Goal: Add the CreateOrder port, its DTOs, the migration, and the dependency.
+
+## Slice: order-service
+Agent: kotlin-engineer
+Owns: order-core/src/**
+Depends: contract
+Goal: Implement the CreateOrder use case behind the port.
+```
+
+- `Owns` is a comma-separated list of globs. `*` and `**` both match across directories.
+- Two globs whose fixed prefixes nest, such as `web/src/**` and `web/src/order/**`, count as overlapping. Give slices distinct directories.
+- `Agent` is `kotlin-engineer`, `java-engineer`, `react-engineer`, or `diagnostics`. `Depends` is `-` or a list of slice names.
+- A `contract` slice, when present, must run alone in wave 1.
+
+The full example is `.agents/skills/parallel-delivery/PLAN_TEMPLATE.md`.
+
+### Implementer replies
+
+Each implementer ends with exactly one line:
+
+```text
+done: <slice> — tests run: <command> — result: green
+split: <slice> -> <sub-slice>: <globs>; <sub-slice>: <globs> — reason: <why>
+blocked: <slice> — needs: <path> — owner: <slice | none> — reason: <why>
+```
+
+| Reply | What the orchestrator does |
+| --- | --- |
+| `done` | Hands the branch to the integrator when the whole wave is done. |
+| `split` | Replaces the slice with sub-slices whose globs are disjoint subsets of the parent's. One level only, within the tier ceiling. At the ceiling, the slice keeps going alone. |
+| `blocked` on an unowned path | Adds the path to that slice, checks the plan again, and resumes it. |
+| `blocked` on a path another slice owns | Adds a follow-up slice that depends on the owner and runs in the next wave. |
+
+The plan is committed again and `check_slices` runs after every `split` or `blocked`.
+
+### Starting implementers per host
+
+| Host | How each slice gets its own worktree |
+| --- | --- |
+| Claude Code | Start each implementer subagent with worktree isolation and run the wave's subagents in parallel. |
+| Cursor, Codex, Copilot, and the others | Run the `git worktree add` commands that `-Waves` prints, then open one agent per worktree. |
+
+Remove the worktrees with `git worktree remove` after the reviewer accepts.
 
 ## Stacks
 
@@ -167,6 +267,7 @@ Skills stay in `.agents/skills/` only. They are not copied into `.claude/skills/
 | `java-spring` | Java, Maven or Gradle, Spring Java |
 | `react-frontend` | React components, hooks, Vite or Next |
 | `architecture-review` | Large work, before code |
+| `parallel-delivery` | Tier M or L, a `split` or `blocked` reply, or merging slices |
 | `autonomous-delivery` | A ticket, the test gate, or the review gate |
 | `diagnostics-self-heal` | A failing command, a CI log, or a stack trace |
 | `token-economy` | Repeated scans, shell output, cache, memory, or RTK |
@@ -176,7 +277,7 @@ Skills stay in `.agents/skills/` only. They are not copied into `.claude/skills/
 
 ## Agents
 
-Delegate one gate. Implementation, tests, and review never run in parallel on the same change.
+Delegate one gate. Implementation, tests, and review never run in parallel on the same change. Implementers of one wave run in parallel on disjoint slices.
 
 | Gate | Claude (`.claude/agents/`) | Copilot (`.github/agents/`) |
 | --- | --- | --- |
@@ -184,18 +285,19 @@ Delegate one gate. Implementation, tests, and review never run in parallel on th
 | Kotlin | `kotlin-engineer.md` | `kotlin-engineer.agent.md` |
 | Java | `java-engineer.md` | `java-engineer.agent.md` |
 | React | `react-engineer.md` | `react-engineer.agent.md` |
+| Merge slices, tier M or L | `integrator.md` | `integrator.agent.md` |
 | Tests | `test_engineer.md` | `test-engineer.agent.md` |
 | Review | `reviewer.md` | `reviewer.agent.md` |
 | Incident, before the implementer | `diagnostics.md` | `diagnostics.agent.md` |
 
-The architect and the reviewer do not edit application code. The test engineer runs the suite and returns failures. The stack engineer is the only writer.
+The architect and the reviewer do not edit application code. The integrator merges and does not edit code. The test engineer runs the suite and returns failures. Stack engineers are the only writers, each inside its own slice.
 
 Claude commands live in `.claude/commands/`:
 
 | Command | Effect |
 | --- | --- |
 | `/deliver` | Read memory, architecture when the change crosses a boundary, implement with the matching skill, run tests, review. |
-| `/devin` | The same delivery path, with the gates kept sequential. |
+| `/devin` | The same delivery path, with the gates kept sequential and only same-wave implementers in parallel. |
 
 ## Playbooks
 
@@ -309,7 +411,7 @@ The project name inside `.idea/` is `ai_autonomous_development` (`.idea/.name` a
 - Tokens stay in the environment.
 - Context7 queries stay free of secrets and private source.
 - Do not add a sample application to this repository.
-- Do not add `GEMINI.md`, a parallel agent runner, or a second copy of the skills under `.claude/skills/`.
+- Do not add `GEMINI.md`, a script that launches models, or a second copy of the skills under `.claude/skills/`. Parallel implementers are started by the host, not by a script.
 - `AGENTS.md` stays at or under 160 lines. Put procedures in skills.
 
 ## Commands
@@ -318,6 +420,8 @@ The project name inside `.idea/` is `ai_autonomous_development` (`.idea/.name` a
 powershell -File scripts/validate_framework.ps1
 powershell -File scripts/run_delivery.ps1 -Task "<task>"
 powershell -File scripts/run_delivery.ps1 -Task "<task>" -LogFile .\failure.log
+powershell -File scripts/run_delivery.ps1 -Task "<task>" -Plan .agents/plans/<task-id>.md
+powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md -Waves
 powershell -File scripts/setup_rtk.ps1
 powershell -File scripts/setup_rtk.ps1 -Apply
 ```
@@ -325,6 +429,7 @@ powershell -File scripts/setup_rtk.ps1 -Apply
 ```bash
 scripts/run_delivery.sh -Task "<task>"
 scripts/run_delivery.sh -Task "<task>" -LogFile ./failure.log
+scripts/check_slices.sh -Plan .agents/plans/<task-id>.md -Waves
 ```
 
 ## Layout
@@ -346,15 +451,18 @@ scripts/run_delivery.sh -Task "<task>" -LogFile ./failure.log
 | `.github/instructions/` | Path-scoped Copilot instructions |
 | `.github/agents/` | The same gates for Copilot |
 | `.agents/skills/` | Procedures, loaded when the task matches |
+| `.agents/plans/` | Slice plans for tier M or L work, one per task, committed before fan-out |
 | `ai/` | Ticket, refactor, diagnostics, self-healing, and learning checklists |
 | `memory/` | Rules, context, error patterns, and the fact cache |
 | `stacks/` | Templates to copy into a target application |
 | `mcp/optional.github.json` | GitHub MCP snippet. Needs a token in the environment |
 | `.env.example` | Names `GITHUB_PERSONAL_ACCESS_TOKEN`. Value stays empty |
 | `scripts/validate_framework.ps1` | Fails when this framework drifts |
-| `scripts/run_delivery.ps1` | Prints the ordered gates |
+| `scripts/run_delivery.ps1` | Prints the ordered gates, and the waves when `-Plan` is set |
 | `scripts/run_delivery.sh` | Same plan on bash |
 | `scripts/setup_rtk.ps1` | Checks RTK and optionally runs `rtk init` |
+| `scripts/check_slices.ps1` | Checks a slice plan, prints waves, checks a slice branch, names a file's owner |
+| `scripts/check_slices.sh` | Same checks on bash |
 
 ## What validation checks
 
@@ -367,6 +475,7 @@ scripts/run_delivery.sh -Task "<task>" -LogFile ./failure.log
 - Removed files stay deleted, including `GEMINI.md`, `scripts/run_parallel_agents.sh`, and stack `AGENTS.md` files under `stacks/`.
 - `scripts/run_delivery.sh` prints gates and does not launch a model.
 - `memory/cache.md` stays within 40 lines.
+- `check_slices` accepts `PLAN_TEMPLATE.md` with `contract` alone in wave 1, names a file's owner, and rejects a plan with overlapping `Owns`.
 - The Cursor RTK hook passes a command through, or returns one rewritten command. It does not wrap a command that already starts with `rtk`.
 
 A passing run prints `Framework validation passed.`
