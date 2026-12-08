@@ -1,7 +1,9 @@
 .claude/settings.local.json
 *.local.md
+*.local.mdc
 .env
 .env.*
 !.env.example
 out/
 .rtk/
+__pycache__/

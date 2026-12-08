@@ -20,17 +20,20 @@ This repository is the framework, not a sample application. The contract is [`AG
 | One-gate agents | Claude and Copilot each have an architect, three stack engineers, an integrator, a test engineer, a reviewer, and diagnostics. |
 | Incident path | A log or a failing command is diagnosed before anyone edits, then fixed with a regression test. |
 | Playbooks | Ticket intake, behavior-preserving refactor, diagnostics, self-healing, and learning. |
-| Strict review | A code-review stage and a security-review stage. Accept requires both to pass. |
+| ub-mode | Every code change follows First Make it Work, Then Make it Right, then Practice: TDD, root-cause fixes, behavior tests, and CRAP, duplication, and mutation gates. On by default. |
+| Optional caveman | Short, dense replies that keep code, paths, and commands exact. Off by default; one command per clone turns it on at `lite`, `full`, or `ultra`. |
+| Strict review | A code-review stage and an OWASP Top 10:2025 security-review stage. Accept requires both to pass. |
 | Token economy | Durable memory, a short fact cache, a stable prompt prefix, and optional RTK shell compression. |
 | Live docs and UI checks | Context7 for current library APIs. Playwright for flows a person can click through. |
-| Framework check | `scripts/validate_framework.ps1` fails when the contract, skills, MCP pins, or hooks drift. |
+| Framework check | `scripts/validate_framework.ps1` and `scripts/validate_framework.sh` fail when the contract, skills, MCP pins, or hooks drift. |
 
 Scripts print a plan. They do not launch a model, and nothing in this repo names a vendor or an `AI_RUNNER`.
 
 ## Prerequisites
 
 - A host that reads `AGENTS.md`: Cursor, Claude Code, Codex, Copilot, Gemini CLI, Jules, or Windsurf.
-- PowerShell for `scripts/*.ps1` on Windows. Bash for `scripts/run_delivery.sh`.
+- PowerShell for `scripts/*.ps1` on Windows. Bash for the `scripts/*.sh` twins on Git Bash, macOS, or Linux.
+- Python 3.10+ only for the optional caveman note compactor.
 - Node.js on `PATH` so `npx` can start the MCP servers.
 - Git with `git worktree` for tier M or L work, where each parallel implementer gets its own worktree.
 - Optional: [Rust Token Killer](https://github.com/rtk-ai/rtk) on `PATH`. The hooks no-op until `rtk` exists. Confirm the binary with `rtk gain` so it is Rust Token Killer and not the unrelated Rust Type Kit package.
@@ -272,8 +275,42 @@ Skills stay in `.agents/skills/` only. They are not copied into `.claude/skills/
 | `diagnostics-self-heal` | A failing command, a CI log, or a stack trace |
 | `token-economy` | Repeated scans, shell output, cache, memory, or RTK |
 | `rigorous-review` | A code review or a security review, any language |
+| `ub-mode` | Every code change. On by default |
+| `caveman` | `.agents/caveman.local.md` exists, or the user asks for brief replies |
 
-`rigorous-review` reads `CODE_REVIEW.md`, then `SECURITY_REVIEW.md`. `LANGUAGE_HAZARDS.md` is read only for languages present in the diff. A blocker or a major fails that stage. `Verdict: accept` requires both stages to pass. Findings use `path:line — blocker | major — rule — why it fails — required change`.
+`rigorous-review` reads `CODE_REVIEW.md`, then `SECURITY_REVIEW.md`. `LANGUAGE_HAZARDS.md` is read only for languages present in the diff. `MARKET_PATTERNS.md` maps the attack surface to OWASP Top 10:2025, and the reply lists the categories touched. A blocker or a major fails that stage. `Verdict: accept` requires both stages to pass. Findings use `path:line — blocker | major — rule — why it fails — required change`.
+
+## Modes
+
+### ub-mode (on)
+
+`.agents/skills/ub-mode/SKILL.md` is the way an implementer changes code, inside the gates. It comes from [unclebob/ub-mode](https://github.com/unclebob/ub-mode) (MIT), with a section for this repository.
+
+1. First Make it Work: smallest edit, data shape first, failing test first, subtract before adding, illegal states unrepresentable, validation at the boundary, idempotent operations.
+2. Then Make it Right: root cause, small verified units, behavior tests, CRAP under 10, duplication under 0.8, mutation survivors killed, refactors that pin behavior first.
+3. Practice: an action log in the final reply, a small main context, worktree cleanup, and small ordered commits.
+
+| Gate | Kotlin and Java | React and TypeScript |
+| --- | --- | --- |
+| CRAP under 10 | JaCoCo or Kover with complexity, or detekt | Jest or Vitest coverage with ESLint `complexity` |
+| Duplication | PMD CPD | jscpd |
+| Mutation | PIT | Stryker |
+
+The agent uses the tool the target repo already runs and reports a missing one instead of adding it mid-task. Say "skip ub-mode" to turn it off for one message. Commits and pushes happen only when you ask; that rule wins over Practice.
+
+### Caveman (optional)
+
+`.agents/skills/caveman/SKILL.md` shortens reply prose. Code, URLs, paths, identifiers, numbers, and real risks stay exact. It does not change gates, verdicts, commit messages, or files.
+
+```powershell
+powershell -File scripts/set_caveman.ps1 -Level full    # lite | full | ultra | off | status
+```
+
+```bash
+scripts/set_caveman.sh full    # lite | full | ultra | off | status
+```
+
+The script writes `.agents/caveman.local.md`, which `AGENTS.md` reads, and `.cursor/rules/caveman.local.mdc` for Cursor. Both are gitignored, so the choice stays in your clone. Start a new chat after switching. Per message, ask for "caveman ultra" or "normal mode". See `.agents/skills/caveman/README.md` for the note compactor.
 
 ## Agents
 
@@ -371,6 +408,8 @@ The validator rejects MCP files that contain a token-shaped string or `@latest`.
 | Cursor | `.cursor/hooks.json` runs `.cursor/hooks/rtk-rewrite.ps1` on `preToolUse` for `Shell` and `Bash`. |
 | Claude Code | `.claude/settings.json` runs `.claude/hooks/rtk-rewrite.ps1` on `PreToolUse` for `Bash`. |
 
+On macOS or Linux, point the hook commands at the Bash twins: `bash .cursor/hooks/rtk-rewrite.sh` in `.cursor/hooks.json`, and `bash .claude/hooks/rtk-rewrite.sh` in `.claude/settings.json`. Each passes the payload to `rtk hook cursor` or `rtk hook claude`, and prints `{}` when `rtk` is missing.
+
 Both hooks look for `rtk` on `PATH`, then at `%USERPROFILE%\.local\bin\rtk.exe`. Both pass the command through when the binary is missing.
 
 The Cursor hook calls `rtk rewrite` and replaces only the command. It leaves the command unchanged when rewrite fails, when the result is not a single line, or when the command already starts with `rtk`. The Claude hook sends the payload to `rtk hook claude` and lets that binary speak Claude's hook protocol.
@@ -424,12 +463,16 @@ powershell -File scripts/run_delivery.ps1 -Task "<task>" -Plan .agents/plans/<ta
 powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md -Waves
 powershell -File scripts/setup_rtk.ps1
 powershell -File scripts/setup_rtk.ps1 -Apply
+powershell -File scripts/set_caveman.ps1 -Level full
 ```
 
 ```bash
+bash scripts/validate_framework.sh
 scripts/run_delivery.sh -Task "<task>"
 scripts/run_delivery.sh -Task "<task>" -LogFile ./failure.log
 scripts/check_slices.sh -Plan .agents/plans/<task-id>.md -Waves
+scripts/setup_rtk.sh --apply
+scripts/set_caveman.sh full
 ```
 
 ## Layout
@@ -444,6 +487,8 @@ scripts/check_slices.sh -Plan .agents/plans/<task-id>.md -Waves
 | `.cursor/rules/` | Cursor rules. Orchestrator always applies; stack rules are glob-scoped |
 | `.cursor/hooks.json` | Cursor hook entry |
 | `.cursor/hooks/rtk-rewrite.ps1` | Rewrites a shell command through RTK, or leaves it unchanged |
+| `.cursor/hooks/rtk-rewrite.sh` | Bash twin for macOS and Linux |
+| `.gitattributes` | Keeps `*.sh` on LF so Bash runs them from a Windows checkout |
 | `.claude/agents/` | Claude gates |
 | `.claude/commands/` | `/deliver` and `/devin` |
 | `.claude/settings.json` | Claude RTK hook |
@@ -458,15 +503,18 @@ scripts/check_slices.sh -Plan .agents/plans/<task-id>.md -Waves
 | `mcp/optional.github.json` | GitHub MCP snippet. Needs a token in the environment |
 | `.env.example` | Names `GITHUB_PERSONAL_ACCESS_TOKEN`. Value stays empty |
 | `scripts/validate_framework.ps1` | Fails when this framework drifts |
+| `scripts/validate_framework.sh` | Same checks on bash |
+| `scripts/set_caveman.ps1`, `scripts/set_caveman.sh` | Turn caveman on at a level, off, or print its status |
 | `scripts/run_delivery.ps1` | Prints the ordered gates, and the waves when `-Plan` is set |
 | `scripts/run_delivery.sh` | Same plan on bash |
 | `scripts/setup_rtk.ps1` | Checks RTK and optionally runs `rtk init` |
+| `scripts/setup_rtk.sh` | Same on bash |
 | `scripts/check_slices.ps1` | Checks a slice plan, prints waves, checks a slice branch, names a file's owner |
 | `scripts/check_slices.sh` | Same checks on bash |
 
 ## What validation checks
 
-`powershell -File scripts/validate_framework.ps1` is the test command for this repository. It checks that:
+`powershell -File scripts/validate_framework.ps1` is the test command for this repository. `bash scripts/validate_framework.sh` runs the same checks on bash. It checks that:
 
 - The contract, adapters, skills, agents, playbooks, memory files, stack templates, and scripts exist.
 - Each skill's front matter `name` matches its directory and a `description` is set.
@@ -477,6 +525,9 @@ scripts/check_slices.sh -Plan .agents/plans/<task-id>.md -Waves
 - `memory/cache.md` stays within 40 lines.
 - `check_slices` accepts `PLAN_TEMPLATE.md` with `contract` alone in wave 1, names a file's owner, and rejects a plan with overlapping `Owns`.
 - The Cursor RTK hook passes a command through, or returns one rewritten command. It does not wrap a command that already starts with `rtk`.
+- `ub-mode` holds its three phases, the skip phrase, and the commit rule. `CLAUDE.md` and a Cursor rule route to it.
+- `caveman` names its levels and flag file, the flag files stay gitignored, `set_caveman` writes and removes both files, and the compactor tests pass.
+- `rigorous-review` names `MARKET_PATTERNS.md` and the OWASP:2025 line. `*.sh` files stay on LF.
 
 A passing run prints `Framework validation passed.`
 

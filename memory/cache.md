@@ -16,5 +16,7 @@ Facts already paid for. Read this before scanning the repo or repeating a comman
 - author: Filipe de Brito Thomé
 - stacks: kotlin, java, react
 - validate: powershell -File scripts/validate_framework.ps1
+- validate-bash: bash scripts/validate_framework.sh
+- modes: ub-mode always on for code; caveman only when .agents/caveman.local.md exists
 - rtk-hook: .cursor/hooks/rtk-rewrite.ps1
 - rtk-status: not required for validation; shell output is compressed when rtk is on PATH

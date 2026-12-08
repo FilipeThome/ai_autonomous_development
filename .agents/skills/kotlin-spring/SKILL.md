@@ -20,7 +20,8 @@ Query Context7 for a Spring, coroutine, or Gradle API you are not sure of. Do no
 
 - `val` unless the binding truly changes.
 - Constructor injection. Collaborators are constructor `val`s. No field injection. No `lateinit` for collaborators.
-- Model absence in the type. `!!` is a defect.
+- Model absence in the type. `!!` is a defect. When a value must be present, use `requireNotNull` or `checkNotNull` with a descriptive message.
+- Prefer functional style: expressions, immutable collections, and scope functions (`let`, `also`, `apply`, `run`) where they read better than temporaries.
 - At Java boundaries, wrap platform types so nullability is explicit.
 - Domain failures are sealed types. Only `api` maps them to HTTP.
 - Prefer `internal` for types that are not a supported API.

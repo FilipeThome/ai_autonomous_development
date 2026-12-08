@@ -15,6 +15,8 @@ Discovered from `.agents/skills/`. This index is name and when, not the procedur
 | `diagnostics-self-heal` | A log or a failing command |
 | `token-economy` | Shell output, repeated scans, cache, memory, or RTK |
 | `rigorous-review` | A code review or a security review, any language |
+| `ub-mode` | Every code change: First Make it Work, Then Make it Right, Practice |
+| `caveman` | `.agents/caveman.local.md` exists, or the user asks for brief replies |
 
 ## Subagents
 

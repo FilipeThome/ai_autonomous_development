@@ -1,0 +1,9 @@
+---
+description: ub-mode for every code change - First Make it Work, Then Make it Right, Practice
+globs: "**/*.{kt,kts,java,ts,tsx,js,jsx,gradle,sql}"
+alwaysApply: false
+---
+
+# ub-mode
+
+Read and follow `.agents/skills/ub-mode/SKILL.md` before writing, changing, or fixing code. The user can skip it for one message with "skip ub-mode". It never commits or pushes unless the user asks.

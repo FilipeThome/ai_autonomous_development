@@ -25,6 +25,12 @@ A new lasting rule goes to `memory/memory.md` as one sentence. A repeated failur
 
 Leave `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, and the memory headers unchanged during an unrelated task. Those files are the stable prefix. Put command output and diffs after that prefix, never inside it.
 
+The provider prompt cache expires after about 5 minutes idle, and one expiry reprocesses the whole conversation.
+
+- Never block or `sleep` for more than 4 minutes in one call. For longer work, run it in the background and loop `sleep 220` plus a cheap status poll.
+- Prefer tasks over conversations: write the plan to a `.md` task file, then run each task in its own focused session.
+- Start a fresh session for unrelated follow-up work instead of resuming a long conversation after an idle gap.
+
 ## RTK
 
 [RTK](https://github.com/rtk-ai/rtk) (Rust Token Killer) compresses shell output before the model reads it. Confirm the binary with `rtk gain`. Another project named rtk does not have that command.
@@ -46,4 +52,4 @@ Do not wrap a command that already starts with `rtk`. Do not add a second shell 
 
 On failure, RTK stores the full output and prints a tee path. Read that file instead of running the command again. `rtk gain` reports bash-output savings estimated as bytes/4. It is not the provider invoice.
 
-If `rtk` is missing, run the command once, keep the conclusion, and do not paste the raw log into memory. Install steps are `scripts/setup_rtk.ps1`.
+If `rtk` is missing, run the command once, keep the conclusion, and do not paste the raw log into memory. Install steps are `scripts/setup_rtk.ps1` or `scripts/setup_rtk.sh`.
