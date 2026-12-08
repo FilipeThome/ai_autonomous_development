@@ -1,99 +1,135 @@
 # Security review
 
-Use the same method as [CODE_REVIEW.md](CODE_REVIEW.md): read the applicable lines first, fail the stage on any blocker or major, and do not report nits.
+Same method as [CODE_REVIEW.md](CODE_REVIEW.md): read applicable lines first, fail the stage on any blocker or major, do not report nits.
 
 This stage is engineering security. It is not a legal or compliance sign-off.
 
-A control the type system or the API can make mandatory is mandatory. A comment, a convention, or a hidden UI path is not a control.
+A control the type system or the API can make mandatory is mandatory. A comment, convention, or hidden UI path is not a control.
+
+Map findings to [MARKET_PATTERNS.md](MARKET_PATTERNS.md) OWASP Top 10:2025 categories when listing attack surface. Use ASVS-style testable controls as the bar; Top 10 is the minimum scan, not the ceiling.
 
 ## Changed trust boundary
 
-List every boundary the diff adds or changes: user input, another service, a queue, a file, a database row another tenant can influence, a parser, a subprocess, a deserialize step, a secret, a cryptographic operation, an authorization decision, or a new dependency.
+List every boundary the diff adds or changes: user input, another service, a queue, a file, a database row another tenant can influence, a parser, a subprocess, a deserialize step, a secret, a cryptographic operation, an authorization decision, IaC/config, CI/CD, or a new dependency.
 
-For each boundary, name the STRIDE threats that apply and the control that addresses each one:
+For each boundary, name applicable STRIDE threats and the control:
 
-- Spoofing: the actor is authenticated at the enforcement point.
-- Tampering: integrity is checked, or the write is authorized and validated.
-- Repudiation: a security-sensitive action has an audit event that does not contain the secret.
-- Information disclosure: the response, log, and error expose only what that actor may see.
+- Spoofing: actor authenticated at the enforcement point.
+- Tampering: integrity checked, or write authorized and validated.
+- Repudiation: security-sensitive action has an audit event that does not contain the secret.
+- Information disclosure: response, log, and error expose only what that actor may see.
 - Denial of service: size, count, depth, time, and fan-out from untrusted input are bounded.
-- Elevation of privilege: the server decides authority. The client cannot choose its role, owner, or tenant.
+- Elevation of privilege: server decides authority. Client cannot choose role, owner, or tenant.
 
 A changed boundary with no named threat and no control fails the stage.
 
-If nothing above changed, write `none — no changed trust boundary` only after you have checked the diff for a weakened control: a removed check, a broader allow-list, disabled verification, a logged secret, a loosened permission, or a dependency bump that drops a pin or pulls a new install script.
+If nothing above changed, write `none — no changed trust boundary` only after checking for a weakened control: removed check, broader allow-list, disabled verification, logged secret, loosened permission, dependency bump that drops a pin or pulls a new install script, or safer default flipped off.
 
 ## Data flow
 
-For each untrusted value, name the sink it reaches: query, command, HTML, path, redirect, deserializer, outbound request, log, or authorization decision.
+For each untrusted value, name the sink: query, command, HTML, path, redirect, deserializer, outbound request, log, or authorization decision.
 
 An untrusted value that reaches a sink without a control at the boundary is a blocker. A constant that never leaves the module is not untrusted. Say which one you traced.
 
 ## Fail closed
 
-Missing authentication, missing authorization, a parse failure, an unknown type, or a failed dependency denies the action. A default of allow, a fallback to a privileged identity, or an empty catch on a security check is a blocker.
+Missing authentication, missing authorization, a parse failure, an unknown type, a failed dependency, or an exceptional condition denies the action (or fails safely). Default allow, fallback to a privileged identity, empty catch on a security check, or swallowing errors that skip a control is a blocker (OWASP A10:2025).
 
 ## Controls
 
-Apply only the controls the diff touches. A missing primary control is a blocker. Extra defense in depth, when the primary control is present, is not a finding.
+Apply only controls the diff touches. Missing primary control is a blocker. Extra defense in depth when the primary is present is not a finding.
 
-### Authentication and session
-
-- Credentials are not in source, logs, URLs, or tickets.
-- A password is stored with a password hash (argon2id, scrypt, or bcrypt), not a fast hash.
-- Login creates a new session. Logout invalidates server-side session state.
-- A session cookie set by the diff is `Secure` and `HttpOnly`, with an explicit `SameSite` choice.
-
-### Access control
+### Access control (A01)
 
 - Every new read and write checks the actor on the server. An identifier in the request is not authority.
 - Deny is the default. A new route that omits the check used by its neighbours is a blocker.
-- The client cannot set a privilege, owner, tenant, or price field the server should own.
-- A check-then-act authorization decision is atomic with the action, or a race is a blocker.
+- Client cannot set privilege, owner, tenant, or price fields the server should own.
+- Check-then-act authorization is atomic with the action, or a race is a blocker.
+- Object-level and function-level authorization both covered for new endpoints.
 
-### Input and injection
+### Configuration and defaults (A02)
 
-- Queries use parameters. Identifiers such as column or sort field come from an allow-list.
-- A process is started from an argument array. A shell string built from input is a blocker.
-- A path is canonicalized and kept inside a jail. A redirect or an outbound URL uses an allow-list.
-- HTML and related sinks encode for the context. A raw HTML sink of untrusted data is a blocker.
-- Untrusted deserialization of a general object graph is a blocker. A typed format with an allow-list is the replacement.
-- A user-controlled URL cannot reach link-local, loopback, or private addresses unless an allow-list says so.
-- Untrusted input does not select a regular expression with nested quantifiers.
+- Defaults that ship in the diff are safe: auth on, debug off, CORS not reflective of any origin, no public admin listener.
+- Security headers / TLS / cookie flags set intentionally when the surface is HTTP.
+- Feature flags that disable security controls do not ship on by default.
 
-### Cryptography
+### Supply chain (A03)
+
+- New dependency has a caller and a pinned version. Install or postinstall script is a blocker unless the change states why and what it runs.
+- Security-sensitive library bump names the advisory or behavior that changed. Silent bump is a major.
+- Generated or vendored code from untrusted templates is treated as untrusted until reviewed.
+- CI/CD or build steps that pull remote scripts without integrity checks are blockers.
+
+### Cryptography (A04)
 
 - No new primitive, mode, or protocol invented in the diff. No ECB. No MD5 or SHA-1 as a security mechanism. No static IV. No hardcoded key.
-- Confidentiality that also needs integrity uses an authenticated encryption mode.
-- A secret comparison does not return on the first differing byte.
-- A new network channel verifies TLS. Disabling verification is a blocker.
+- Confidentiality that also needs integrity uses authenticated encryption.
+- Secret comparison does not return on the first differing byte.
+- New network channel verifies TLS. Disabling verification is a blocker.
+
+### Injection (A05)
+
+- Queries use parameters. Identifiers (column, sort) come from an allow-list.
+- Process started from an argument array. Shell string built from input is a blocker.
+- Path canonicalized and kept inside a jail. Redirect or outbound URL uses an allow-list.
+- HTML and related sinks encode for the context. Raw HTML sink of untrusted data is a blocker.
+- Untrusted deserialization of a general object graph is a blocker. Prefer typed format with allow-list.
+- User-controlled URL cannot reach link-local, loopback, or private addresses unless allow-listed (SSRF).
+- Untrusted input does not select a regular expression with nested quantifiers.
+
+### Secure design (A06)
+
+- Invalid and unauthorized states are hard to represent.
+- Limits, quotas, prices, and permissions enforced on the server and survive repeated or reordered calls.
+- Client-supplied step, status, or amount that skips an intermediate state is a blocker.
+- New multi-tenant surfaces isolate tenants by enforcement, not by convention.
+
+### Authentication and session (A07)
+
+- Credentials are not in source, logs, URLs, or tickets.
+- Password stored with argon2id, scrypt, or bcrypt — not a fast hash.
+- Login creates a new session. Logout invalidates server-side session state.
+- Session cookie set by the diff is `Secure` and `HttpOnly`, with explicit `SameSite`.
+- MFA / step-up considered when the change adds high-risk actions (major if omitted on sensitive money/admin paths and the product already uses MFA elsewhere).
+
+### Integrity (A08)
+
+- Signed or integrity-checked artifacts when the change introduces update, plugin, or webhook payload trust.
+- Webhooks verify signatures and reject replay (timestamp/nonce) when applicable.
+- CI artifacts and deploy paths do not trust mutable tags without digest pins when the repo already pins digests.
+
+### Logging and alerting (A09)
+
+- Security-sensitive actions produce audit events without secrets or raw credentials.
+- Authn/authz failures are visible without enabling account enumeration of secrets.
+- New high-risk paths are observable; silent security failure is a major.
+
+### Exceptional conditions (A10)
+
+- Timeouts, cancellations, partial writes, and dependency failures do not bypass authz or open a privileged path.
+- Error responses do not leak stack traces, internals, or PII to untrusted clients.
+- Fail-open on security-relevant exceptions is a blocker.
 
 ### Secrets and personal data
 
-- The diff contains no secret, token, or private key.
+- Diff contains no secret, token, or private key.
 - Logs, errors, and traces do not contain secrets or raw credentials.
-- A new field that returns or stores personal data is required by the feature. Returning a broader record than the caller needs is a major.
+- New field that returns or stores personal data is required by the feature. Returning a broader record than needed is a major.
 
 ### Files and parsers
 
-- An upload has a size limit, is not executed, and is not stored where the server will interpret it as code.
-- A parser of untrusted input bounds recursion, size, and element count.
-
-### Dependencies and configuration
-
-- A new dependency has a caller and a pinned version. An install or postinstall script is a blocker unless the change states why it is required and what it runs.
-- A security-sensitive library bump names the advisory or the behavior that changed. A silent bump is a major.
-- Defaults that ship in the diff are safe: authentication on, debug off, CORS not reflective of any origin, no public admin listener.
+- Upload has a size limit, is not executed, and is not stored where the server will interpret it as code.
+- Parser of untrusted input bounds recursion, size, and element count.
 
 ### Business logic
 
-- A limit, quota, price, or permission is enforced on the server and survives a repeated or reordered call.
-- A client-supplied step, status, or amount that skips an intermediate state is a blocker.
+- Limit, quota, price, or permission enforced on the server and survives repeated or reordered calls.
+- Client-supplied step, status, or amount that skips an intermediate state is a blocker.
 
 ## Tests
 
-A new or changed security control has a test that the forbidden action is rejected. Missing that test is a blocker when the repository has a test suite. A repository with no test suite still fails the control itself; record the missing test as a major only when there is no suite to add it to, and say that under `Not claimed`.
+A new or changed security control has a test that the forbidden action is rejected. Missing that test is a blocker when the repository has a test suite. A repository with no suite still fails the control itself; record the missing test as a major only when there is no suite to add it to, and say that under `Not claimed`.
 
 ## Sources
 
-These rules are the working form of Microsoft's SDL (threat model on new attack surface, banned weak crypto, fail closed), STRIDE, Shostack's *Threat Modeling*, OWASP ASVS as the control bar, the OWASP Top 10 and API Security Top 10 as the minimum scan rather than the bar, the CWE/SANS Top 25, *Building Secure and Reliable Systems* (least privilege, small trusted computing base, safe defaults), *Secure by Design* (invalid and unauthorized states are hard to represent), and Latacora's *Cryptographic Right Answers* (use a standard construction, authenticate ciphertext, compare secrets in constant time).
+Microsoft SDL; STRIDE; Shostack *Threat Modeling*; OWASP ASVS (control bar); OWASP Top 10:2025 and API Security Top 10 (minimum scan); CWE/SANS Top 25; *Building Secure and Reliable Systems*; *Secure by Design*; Latacora *Cryptographic Right Answers*; SLSA / supply-chain hygiene practices.

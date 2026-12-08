@@ -11,6 +11,7 @@ function Assert-File([string]$RelativePath) {
 $required = @(
     "AGENTS.md",
     "CLAUDE.md",
+    ".gitattributes",
     "README.md",
     "docs/architecture.md",
     ".gemini/settings.json",
@@ -23,8 +24,11 @@ $required = @(
     ".cursor/rules/java.mdc",
     ".cursor/rules/react.mdc",
     ".cursor/rules/rigorous-review.mdc",
+    ".cursor/rules/ub-mode.mdc",
     ".cursor/hooks.json",
     ".cursor/hooks/rtk-rewrite.ps1",
+    ".cursor/hooks/rtk-rewrite.sh",
+    ".claude/hooks/rtk-rewrite.ps1",
     ".cursor/mcp.json",
     ".mcp.json",
     ".vscode/mcp.json",
@@ -40,9 +44,20 @@ $required = @(
     "scripts/run_delivery.ps1",
     "scripts/run_delivery.sh",
     "scripts/setup_rtk.ps1",
+    "scripts/setup_rtk.sh",
+    "scripts/validate_framework.sh",
+    "scripts/set_caveman.ps1",
+    "scripts/set_caveman.sh",
     "scripts/check_slices.ps1",
     "scripts/check_slices.sh",
     ".agents/skills/parallel-delivery/PLAN_TEMPLATE.md",
+    ".agents/skills/rigorous-review/MARKET_PATTERNS.md",
+    ".agents/skills/ub-mode/README.md",
+    ".agents/skills/ub-mode/LICENSE",
+    ".agents/skills/caveman/README.md",
+    ".agents/skills/caveman/scripts/compact_text.py",
+    ".agents/skills/caveman/scripts/savings_report.py",
+    ".agents/skills/caveman/scripts/test_compact_text.py",
     ".idea/ai_autonomous_development.iml",
     ".idea/.name",
     ".claude/agents/architect.md",
@@ -82,7 +97,9 @@ $skills = @(
     "diagnostics-self-heal",
     "token-economy",
     "rigorous-review",
-    "parallel-delivery"
+    "parallel-delivery",
+    "ub-mode",
+    "caveman"
 )
 
 foreach ($name in $skills) {
@@ -102,7 +119,7 @@ if ($agentLines.Count -gt 160) {
     throw "AGENTS.md has $($agentLines.Count) lines (max 160)"
 }
 $agentText = $agentLines -join "`n"
-foreach ($word in @("Kotlin", "Java", "React", "ai_autonomous_development")) {
+foreach ($word in @("Kotlin", "Java", "React", "ai_autonomous_development", "ub-mode", "caveman.local.md")) {
     if ($agentText -notmatch $word) {
         throw "AGENTS.md missing $word"
     }
@@ -159,7 +176,7 @@ foreach ($relativePath in $removed) {
 }
 
 $kotlinSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/kotlin-spring/SKILL.md") -Raw
-foreach ($needle in @("runBlocking", "GlobalScope", "MockK", "!!")) {
+foreach ($needle in @("runBlocking", "GlobalScope", "MockK", "!!", "requireNotNull")) {
     if ($kotlinSkill -notmatch [regex]::Escape($needle)) {
         throw "kotlin skill missing $needle"
     }
@@ -212,7 +229,7 @@ if ($reviewRule -match "(?m)^globs:") {
 }
 
 $reviewSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/rigorous-review/SKILL.md") -Raw
-foreach ($needle in @("Code review", "Security review", "Verdict: accept", "SECURITY_REVIEW.md", "LANGUAGE_HAZARDS.md")) {
+foreach ($needle in @("Code review", "Security review", "Verdict: accept", "SECURITY_REVIEW.md", "LANGUAGE_HAZARDS.md", "MARKET_PATTERNS.md", "OWASP:2025")) {
     if ($reviewSkill -notmatch [regex]::Escape($needle)) {
         throw "rigorous-review skill missing $needle"
     }
@@ -255,10 +272,70 @@ foreach ($needle in @("split:", "blocked:", "contract", "worktree", "check_slice
 }
 
 $tokenSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/token-economy/SKILL.md") -Raw
-foreach ($needle in @("rtk", "memory/cache.md", "prompt cache")) {
+foreach ($needle in @("rtk", "memory/cache.md", "prompt cache", "4 minutes")) {
     if ($tokenSkill -notmatch [regex]::Escape($needle)) {
         throw "token-economy skill missing $needle"
     }
+}
+
+$ubSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/ub-mode/SKILL.md") -Raw
+foreach ($needle in @("First Make it Work", "Then Make it Right", "# Practice", "skip ub-mode", "Commit only when the user asks", "PIT")) {
+    if ($ubSkill -notmatch [regex]::Escape($needle)) {
+        throw "ub-mode skill missing $needle"
+    }
+}
+$ubRule = Get-Content -LiteralPath (Join-Path $root ".cursor/rules/ub-mode.mdc") -Raw
+if ($ubRule -notmatch "\.agents/skills/ub-mode/SKILL\.md") {
+    throw "ub-mode rule must point at the skill"
+}
+$claudeText = Get-Content -LiteralPath (Join-Path $root "CLAUDE.md") -Raw
+foreach ($name in @("ub-mode", "caveman")) {
+    if ($claudeText -notmatch [regex]::Escape("``$name``")) {
+        throw "CLAUDE.md must index $name"
+    }
+}
+
+$cavemanSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/caveman/SKILL.md") -Raw
+foreach ($needle in @("caveman.local.md", "lite", "full", "ultra", "fenced code")) {
+    if ($cavemanSkill -notmatch [regex]::Escape($needle)) {
+        throw "caveman skill missing $needle"
+    }
+}
+$ignore = Get-Content -LiteralPath (Join-Path $root ".gitignore")
+foreach ($pattern in @("*.local.md", "*.local.mdc")) {
+    if ($ignore -notcontains $pattern) {
+        throw ".gitignore must ignore $pattern"
+    }
+}
+$attributes = Get-Content -LiteralPath (Join-Path $root ".gitattributes") -Raw
+if ($attributes -notmatch "(?m)^\*\.sh\s+text\s+eol=lf") {
+    throw ".gitattributes must keep *.sh on LF"
+}
+
+$toggleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "set_caveman_$PID"
+try {
+    New-Item -ItemType Directory -Force -Path (Join-Path $toggleRoot "scripts") | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root "scripts/set_caveman.ps1") -Destination (Join-Path $toggleRoot "scripts")
+    $toggle = Join-Path $toggleRoot "scripts/set_caveman.ps1"
+    & $toggle -Level ultra | Out-Null
+    $flagText = Get-Content -LiteralPath (Join-Path $toggleRoot ".agents/caveman.local.md") -Raw
+    if ($flagText -notmatch "(?m)^level: ultra\r?$") {
+        throw "set_caveman must write the level"
+    }
+    $ruleText = Get-Content -LiteralPath (Join-Path $toggleRoot ".cursor/rules/caveman.local.mdc") -Raw
+    if ($ruleText -notmatch "(?m)^alwaysApply: true\r?$") {
+        throw "set_caveman must write the Cursor rule"
+    }
+    if ((& $toggle -Level status) -ne "ultra") {
+        throw "set_caveman status must report the level"
+    }
+    & $toggle -Level off | Out-Null
+    if ((Test-Path -LiteralPath (Join-Path $toggleRoot ".agents/caveman.local.md")) -or (Test-Path -LiteralPath (Join-Path $toggleRoot ".cursor/rules/caveman.local.mdc"))) {
+        throw "set_caveman off must remove both files"
+    }
+}
+finally {
+    Remove-Item -LiteralPath $toggleRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 $hooks = Get-Content -LiteralPath (Join-Path $root ".cursor/hooks.json") -Raw

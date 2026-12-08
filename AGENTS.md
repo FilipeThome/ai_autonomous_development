@@ -21,6 +21,11 @@ Read `memory/memory.md`, `memory/context.md`, `memory/error_patterns.md`, and `m
 
 Gates are sequential. Only implementers run in parallel, and only on slices whose files do not overlap.
 
+## Modes
+
+- ub-mode is on for every code change. Implementers follow `.agents/skills/ub-mode/SKILL.md` inside the gates above. The user can skip it for one message with "skip ub-mode". It never commits or pushes unless the user asks.
+- Caveman is off unless `.agents/caveman.local.md` exists. When it does, follow `.agents/skills/caveman/SKILL.md` for reply prose at the level that file names. The user can change the level or say "normal mode" per message. Toggle it with `scripts/set_caveman.ps1 -Level lite|full|ultra|off` or `scripts/set_caveman.sh <level>`.
+
 ## Stacks
 
 Kotlin, Java, and React are first-class. Copy a template to the target application root as `AGENTS.md`:
@@ -46,9 +51,10 @@ powershell -File scripts/validate_framework.ps1
 powershell -File scripts/run_delivery.ps1 -Task "<task>"
 powershell -File scripts/run_delivery.ps1 -Task "<task>" -Plan .agents/plans/<task-id>.md
 powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md
+powershell -File scripts/set_caveman.ps1 -Level full
 ```
 
-`scripts/run_delivery.sh -Task "<task>"` prints the same gates. Add `-LogFile` when the task starts from a log. Add `-Plan` for tier M or L to check ownership and print the waves. `scripts/check_slices.sh` mirrors `check_slices.ps1`. The scripts print plans. They do not launch a model.
+`scripts/run_delivery.sh -Task "<task>"` prints the same gates. Add `-LogFile` when the task starts from a log. Add `-Plan` for tier M or L to check ownership and print the waves. `scripts/check_slices.sh`, `scripts/validate_framework.sh`, `scripts/setup_rtk.sh`, and `scripts/set_caveman.sh` mirror their PowerShell scripts. The scripts print plans. They do not launch a model.
 
 ## Models
 

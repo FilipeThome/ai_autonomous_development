@@ -15,6 +15,10 @@ This repository is an agent operating system. It is not a sample Kotlin, Java, o
 7. MCP is for live systems, not for longer instructions. Context7 `@4.1.1` and Playwright `@0.0.82` are pinned. GitHub is an optional snippet that requires `GITHUB_PERSONAL_ACCESS_TOKEN`.
 8. The workspace directory on disk may still be named `kotlin_ai_autonomous` while this session is open. The project identity inside the repo is `ai_autonomous_development`.
 9. Several implementers may run at once when the work is sized tier M or L. The architect partitions the change into slices. Each slice owns a disjoint set of files, runs in its own git worktree and branch, and merges in dependency waves. Hot files (build files, migrations, registries, shared contracts) belong to one `contract` slice that merges first. `scripts/check_slices.ps1` and `scripts/check_slices.sh` reject overlapping ownership and slice branches that write outside their files. An implementer that needs more scope returns `split` or `blocked` instead of editing. Tests and review still run once, on the merged result. The scripts print plans. They do not launch models.
+10. ub-mode (First Make it Work, Then Make it Right, Practice) is the default way an implementer changes code. It works inside the gates, not instead of them. Its Practice step never commits or pushes without an explicit user ask. Crapper, dryer, and mutator map to the stack's own coverage, duplication, and mutation tools; a missing tool is reported, not added during an unrelated change.
+11. Caveman reply style is opt-in per clone. `scripts/set_caveman.*` writes the gitignored `.agents/caveman.local.md`, which `AGENTS.md` reads, and `.cursor/rules/caveman.local.mdc` for Cursor. Caveman changes chat prose only; code, paths, commands, and review verdicts stay exact.
+12. The security stage of `rigorous-review` maps attack surface to OWASP Top 10:2025, with ASVS as the control bar.
+13. Every PowerShell script has a Bash twin. `.gitattributes` keeps `*.sh` on LF so Git Bash, macOS, and Linux can run them from a Windows checkout.
 
 ## Standards this follows
 
