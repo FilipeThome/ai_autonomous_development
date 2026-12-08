@@ -1,5 +1,21 @@
 {
   "context": {
     "fileName": "AGENTS.md"
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^run_shell_command$",
+        "hooks": [
+          {
+            "name": "rtk-rewrite",
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .gemini/hooks/rtk-rewrite.ps1",
+            "description": "Compress shell output through RTK when it is installed",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
   }
 }

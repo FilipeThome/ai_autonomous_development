@@ -17,7 +17,7 @@ required=(
   .github/instructions/react.instructions.md
   .cursor/rules/orchestrator.mdc .cursor/rules/kotlin-spring.mdc
   .cursor/rules/java.mdc .cursor/rules/react.mdc
-  .cursor/rules/rigorous-review.mdc .cursor/rules/ub-mode.mdc
+  .cursor/rules/rigorous-review.mdc .cursor/rules/ub-mode.mdc .cursor/rules/security.mdc
   .cursor/hooks.json .cursor/hooks/rtk-rewrite.ps1 .cursor/hooks/rtk-rewrite.sh
   .claude/settings.json .claude/hooks/rtk-rewrite.ps1
   .cursor/mcp.json .mcp.json .vscode/mcp.json mcp/optional.github.json .env.example
@@ -29,6 +29,11 @@ required=(
   scripts/check_slices.ps1 scripts/check_slices.sh
   scripts/validate_framework.ps1 scripts/validate_framework.sh
   scripts/set_caveman.ps1 scripts/set_caveman.sh
+  scripts/sync_hosts.ps1 scripts/sync_hosts.sh scripts/setup_hooks.ps1 scripts/setup_hooks.sh
+  scripts/check_delivery.sh scripts/check_delivery.ps1 .cursor/rules/security-review.mdc
+  .agents/skills/autonomous-delivery/RECORD_TEMPLATE.md
+  .githooks/pre-commit .gemini/hooks/rtk-rewrite.ps1 .gemini/hooks/rtk-rewrite.sh
+  .claude/agents/security-engineer.md .github/agents/security-engineer.agent.md
   .agents/skills/parallel-delivery/PLAN_TEMPLATE.md
   .agents/skills/rigorous-review/MARKET_PATTERNS.md
   .agents/skills/ub-mode/README.md .agents/skills/ub-mode/LICENSE
@@ -58,6 +63,8 @@ skills=(
   autonomous-delivery architecture-review kotlin-spring java-spring
   react-frontend diagnostics-self-heal token-economy rigorous-review
   parallel-delivery ub-mode caveman
+  architecture-patterns design-patterns clean-code twelve-factor cybersecurity
+  review-analysis security-review
 )
 for name in "${skills[@]}"; do
   path=".agents/skills/$name/SKILL.md"
@@ -123,6 +130,46 @@ grep -q "does not launch a model" scripts/run_delivery.sh ||
 plan="$(bash scripts/run_delivery.sh -Task "validate gates")"
 grep -q "Keep existing Kotlin" <<<"$plan" || fail "delivery plan dropped Kotlin"
 
+for name in architecture-patterns design-patterns clean-code twelve-factor cybersecurity; do
+  grep -q "\.agents/skills/$name/SKILL\.md" .agents/skills/architecture-review/SKILL.md ||
+    [[ "$name" == design-patterns ]] || fail "architecture-review must link $name"
+  grep -q "\`$name\`" CLAUDE.md || fail "CLAUDE.md must index $name"
+done
+for skill in kotlin-spring java-spring react-frontend; do
+  for name in ub-mode clean-code design-patterns architecture-patterns cybersecurity; do
+    grep -q "\.agents/skills/$name/" ".agents/skills/$skill/SKILL.md" || fail "$skill must link $name"
+  done
+done
+for file in STYLES.md CATALOG.md; do
+  [[ -f ".agents/skills/architecture-patterns/$file" ]] || fail "architecture-patterns missing $file"
+done
+for needle in Layered Hexagonal "Modular monolith" Microservices "Event-driven" "Space-based" Serverless "Cell-based" Microkernel "Requirement signals"; do
+  grep -Fq "$needle" .agents/skills/architecture-patterns/STYLES.md || fail "STYLES.md missing $needle"
+done
+for needle in "Bounded context" Aggregate "Transactional outbox" Saga "Circuit breaker" "Strangler fig" CQRS "Event sourcing"; do
+  grep -Fq "$needle" .agents/skills/architecture-patterns/CATALOG.md || fail "CATALOG.md missing $needle"
+done
+[[ "$(grep -c '^### ' .agents/skills/design-patterns/GOF.md)" -eq 23 ]] || fail "GOF.md must hold the 23 Gang of Four patterns"
+[[ -f .agents/skills/design-patterns/BEYOND_GOF.md ]] || fail "design-patterns missing BEYOND_GOF.md"
+for needle in SOLID "Dependency rule" "Three laws of TDD"; do
+  grep -Fq "$needle" .agents/skills/clean-code/SKILL.md || fail "clean-code missing $needle"
+done
+[[ "$(grep -cE '^\| (I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII) \|' .agents/skills/twelve-factor/SKILL.md)" -eq 12 ]] ||
+  fail "twelve-factor must list the twelve factors"
+for i in 01 02 03 04 05 06 07 08 09 10; do
+  grep -q "A$i:2025" .agents/skills/cybersecurity/OWASP_TOP10_2025.md || fail "OWASP_TOP10_2025.md missing A$i:2025"
+done
+for needle in API1:2023 LLM01:2026 ASI01; do
+  grep -Fq "$needle" .agents/skills/cybersecurity/API_AND_AI.md || fail "API_AND_AI.md missing $needle"
+done
+grep -q "security-engineer" CLAUDE.md || fail "CLAUDE.md must name the security-engineer agent"
+grep -q "security engineer" AGENTS.md || fail "AGENTS.md must name the security gate"
+for agent in .claude/agents/security-engineer.md .github/agents/security-engineer.agent.md; do
+  [[ ! -f "$agent" ]] || grep -q '\.agents/skills/cybersecurity/SKILL\.md' "$agent" ||
+    fail "$agent must point at the cybersecurity skill"
+done
+grep -q '\.agents/skills/cybersecurity/SKILL\.md' .cursor/rules/security.mdc || fail "security rule must point at the skill"
+
 docs=(
   ai/tickets/ticket_processor.md ai/refactoring/auto_refactor.md
   ai/observability/diagnostics.md ai/observability/self_healing.md
@@ -150,7 +197,8 @@ done
 
 check="scripts/check_slices.sh"
 template=".agents/skills/parallel-delivery/PLAN_TEMPLATE.md"
-bash "$check" -Plan "$template" -Waves | grep -q "Wave 2: order-service, order-web" ||
+waves="$(bash "$check" -Plan "$template" -Waves)"
+grep -q "Wave 2: order-service, order-web" <<<"$waves" ||
   fail "check_slices must accept PLAN_TEMPLATE.md and run contract alone in wave 1"
 [[ "$(bash "$check" -Plan "$template" -Owner order-core/src/main/kotlin/Order.kt)" == "order-service" ]] ||
   fail "check_slices -Owner must name the owning slice"
@@ -181,7 +229,7 @@ for needle in caveman.local.md lite full ultra "fenced code"; do
   grep -Fq "$needle" .agents/skills/caveman/SKILL.md || fail "caveman skill missing $needle"
 done
 for pattern in '*.local.md' '*.local.mdc'; do
-  tr -d '\r' < .gitignore | grep -qxF "$pattern" || fail ".gitignore must ignore $pattern"
+  grep -qxF "$pattern" <(tr -d '\r' < .gitignore) || fail ".gitignore must ignore $pattern"
 done
 [[ ! -e .agents/caveman.local.md ]] || git check-ignore -q .agents/caveman.local.md ||
   fail ".agents/caveman.local.md must stay untracked"
@@ -207,5 +255,40 @@ for hook in .cursor/hooks/rtk-rewrite.sh .claude/hooks/rtk-rewrite.sh; do
     env PATH="$tmp/empty" /bin/bash "$hook" 2>/dev/null)"
   [[ "$out" == "{}" ]] || fail "$hook must fail open when rtk is missing"
 done
+
+bash scripts/sync_hosts.sh --check || fail "Grok and Gemini adapters drifted; run scripts/sync_hosts.sh"
+[[ -f .gemini/agents/security-engineer.md && -f .grok/skills/ub-mode/SKILL.md ]] || fail "host adapters missing"
+
+grep -q "7. security-review" <<<"$plan" || fail "delivery plan must end with the final security review"
+for gate in review-analysis rigorous-review security-review; do
+  grep -q "| $gate |" .agents/skills/autonomous-delivery/RECORD_TEMPLATE.md || fail "record template missing $gate"
+  grep -q "$gate" .agents/skills/autonomous-delivery/SKILL.md || fail "autonomous-delivery missing $gate"
+done
+! bash scripts/check_delivery.sh -Record .agents/skills/autonomous-delivery/RECORD_TEMPLATE.md >/dev/null 2>&1 ||
+  fail "check_delivery must reject the unfilled template"
+sed -e "s/^<the user's request, verbatim>$/Cancel a paid order./" \
+  -e 's/^- <criterion.*$/- A paid order can be cancelled./' \
+  -e 's/| architect | <[^|]*> |/| architect | approved |/' \
+  -e 's/| implement | <[^|]*> |/| implement | done |/' \
+  -e 's/| test | <[^|]*> |/| test | passed |/' \
+  -e 's/| security | <[^|]*> |/| security | secure |/' \
+  -e 's/| review-analysis | <[^|]*> |/| review-analysis | accepted |/' \
+  -e 's/| rigorous-review | <[^|]*> |/| rigorous-review | accept |/' \
+  -e 's/| security-review | <[^|]*> |/| security-review | no issues |/' \
+  .agents/skills/autonomous-delivery/RECORD_TEMPLATE.md >"$tmp/record.md"
+bash scripts/check_delivery.sh -Record "$tmp/record.md" >/dev/null 2>&1 || fail "check_delivery must accept a complete record"
+sed 's/| rigorous-review | accept |/| rigorous-review | reject |/' "$tmp/record.md" >"$tmp/rejected.md"
+! bash scripts/check_delivery.sh -Record "$tmp/rejected.md" >/dev/null 2>&1 || fail "check_delivery must reject a failed gate"
+grep -q "review-analysis" .claude/agents/reviewer.md || fail ".claude/agents/reviewer.md must run review-analysis"
+grep -q "review-analysis" .github/agents/reviewer.agent.md || fail ".github/agents/reviewer.agent.md must run review-analysis"
+grep -q "security-review/SKILL.md" .agents/skills/cybersecurity/SKILL.md || fail "cybersecurity must own the final security review"
+grep -q "rtk-rewrite" .gemini/settings.json || fail ".gemini/settings.json must call the RTK rewrite hook"
+gemini_out="$(printf '%s' '{"tool_name":"run_shell_command","tool_input":{"command":"git status"}}' |
+  env PATH="$tmp/empty" /bin/bash .gemini/hooks/rtk-rewrite.sh 2>/dev/null)"
+[[ "$gemini_out" == "{}" ]] || fail "Gemini RTK hook must fail open when rtk is missing"
+grep -q "sync_hosts.sh" .githooks/pre-commit || fail "pre-commit must sync the host adapters"
+grep -q "validate_framework.ps1" .githooks/pre-commit || fail "pre-commit must run the PowerShell validator"
+[[ ! -f .github/workflows/validate.yml ]] || grep -q "validate_framework.ps1" .github/workflows/validate.yml ||
+  fail "CI must run the PowerShell validator"
 
 echo "Framework validation passed."

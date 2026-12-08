@@ -24,8 +24,8 @@ A **blocker** or **major** fails the stage. Do not report nits owned by a format
 
 Run both, in order. Do not skip security because the change looks safe.
 
-1. **Code review** — read [CODE_REVIEW.md](CODE_REVIEW.md). Read [LANGUAGE_HAZARDS.md](LANGUAGE_HAZARDS.md) only for languages in the diff.
-2. **Security review** — read [SECURITY_REVIEW.md](SECURITY_REVIEW.md). Same method, same severities, same finding shape. Use [MARKET_PATTERNS.md](MARKET_PATTERNS.md) for current market risk categories (OWASP Top 10:2025) when mapping attack surface.
+1. **Code review** — read [CODE_REVIEW.md](CODE_REVIEW.md). Also hold the code to `../clean-code/SKILL.md`, `../design-patterns/SKILL.md`, and `../twelve-factor/SKILL.md`. Read [LANGUAGE_HAZARDS.md](LANGUAGE_HAZARDS.md) only for languages in the diff.
+2. **Security review** — read [SECURITY_REVIEW.md](SECURITY_REVIEW.md). For depth, use `../cybersecurity/SKILL.md`. Same method, same severities, same finding shape. Use [MARKET_PATTERNS.md](MARKET_PATTERNS.md) for current market risk categories (OWASP Top 10:2025) when mapping attack surface.
 
 ## Verdict
 

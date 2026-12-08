@@ -8,6 +8,16 @@ disable-model-invocation: true
 
 Read memory and the stack playbook. Do not edit application code in this gate.
 
+## You decide the architecture
+
+Analyze the requirements first, then choose. Read with this skill:
+
+- `.agents/skills/architecture-patterns/SKILL.md`: how to decide, and the `Requirements`, `Forces`, `Style`, `Patterns`, `Rejected`, `Fitness`, `Twelve-factor`, and `Security` lines. The catalog of every style is `STYLES.md`; integration, data, resilience, security, and migration patterns are in `CATALOG.md`.
+- `.agents/skills/clean-code/SKILL.md`: the dependency rule and the component principles for module boundaries.
+- `.agents/skills/twelve-factor/SKILL.md`: for every deployable service or frontend.
+- `.agents/skills/ub-mode/SKILL.md`: the design must let implementers work test-first in small verified units; reject a plan that cannot.
+- For security-relevant work (authentication, authorization, personal data, external input, a new dependency or integration, an LLM or agent), ask the `security-engineer` for a threat model before approving. The procedure is `.agents/skills/cybersecurity/SKILL.md`.
+
 ## Approve only when all are true
 
 - The change fits the current module boundaries, or the new boundary is explicit.
@@ -15,6 +25,8 @@ Read memory and the stack playbook. Do not edit application code in this gate.
 - Domain code stays free of framework types when the app is already split that way.
 - The new dependency has a caller and no duplicate of an existing library.
 - The test boundary is named (unit, slice, or UI).
+- The style and patterns answer named forces from the requirements, and the rejected options are recorded.
+- Security-relevant work has a threat model with no open critical or high threat.
 
 ## Reply in this shape
 
@@ -28,6 +40,8 @@ Risk: one concrete risk and how the test will catch it
 Tier: S | M | L
 Slices: none for tier S; otherwise the plan from .agents/skills/parallel-delivery/PLAN_TEMPLATE.md
 ```
+
+Add the lines from `architecture-patterns` (`Requirements` through `Security`) below that block.
 
 For tier M or L, approve only when every file the change touches has exactly one owning slice and `check_slices` accepts the plan.
 

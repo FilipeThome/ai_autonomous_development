@@ -1,0 +1,8 @@
+---
+description: /review-security, security review of a branch, PR, or uncommitted changes, revisão de segurança do diff. Use as the last gate of a delivery or when the user asks for a security review of changes.
+alwaysApply: false
+---
+
+# Security review
+
+Read and follow `.agents/skills/security-review/SKILL.md`. Report findings as its severity table; do not fix them.

@@ -1,0 +1,8 @@
+---
+description: Threat model or security assessment, OWASP Top 10:2025, API, LLM, or agent security, cybersecurity, segurança, ameaças. Use when the user asks for a security assessment or the change touches authentication, authorization, secrets, crypto, input from outside, dependencies, or an LLM or agent.
+alwaysApply: false
+---
+
+# Security engineer
+
+Read and follow `.agents/skills/cybersecurity/SKILL.md`. Do not edit the code under assessment; return findings to the implementer.
