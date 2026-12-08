@@ -446,11 +446,38 @@ The validator rejects MCP files that contain a token-shaped string or `@latest`.
 
 `.agents/skills/` and `.claude/agents/` are the sources. `scripts/sync_hosts.ps1` (or `.sh`) generates a router per skill in `.grok/skills/` for Grok Build and a subagent per Claude agent in `.gemini/agents/` for Gemini CLI. Read-only agents keep read-only tools there. Run it after changing a skill or an agent; validation fails when the generated files drift. Do not edit the generated files.
 
+### User-level install (Claude Code and Cursor)
+
+The files above apply only while this repository is open. To use the skills, agents, and MCP servers in every project on this machine, run once:
+
+```powershell
+powershell -File scripts/install_user.ps1
+powershell -File scripts/install_user.ps1 -Keep caveman   # keep a non-linked ~/.claude/skills/caveman from another installer
+powershell -File scripts/install_user.ps1 -Check          # report drift, exit 1, write nothing
+```
+
+`bash scripts/install_user.sh` (`--check`, `--keep`) does the same on macOS or Linux and hands off to the PowerShell script under Git Bash.
+
+| Resource | Claude Code | Cursor |
+| --- | --- | --- |
+| Every `.agents/skills/<name>` with a `SKILL.md` | Junction (symlink off Windows) in `~/.claude/skills/` | Junction in `~/.cursor/skills/` |
+| `.claude/agents/*.md` | Copy in `~/.claude/agents/<name>.md`, skill paths rewritten to `~/.claude/skills/` | Copy in `~/.cursor/agents/<name>.md` with `model: inherit`, `readonly: true` when the agent has no Edit or Write, skill paths rewritten to `~/.cursor/skills/` |
+| `.mcp.json` servers | `claude mcp add -s user` | Merged into `~/.cursor/mcp.json`; an existing server with the same name is kept |
+| RTK hook | `rtk init -g --hook-only --auto-patch` when `rtk hook claude` is missing | `rtk init -g --agent cursor --hook-only --auto-patch` when `rtk hook cursor` is missing; an older relative `rtk-rewrite` hook beside it is removed |
+
+Skills are links, so skill edits reach both hosts at once. Agents are copies that carry an `Installed by scripts/install_user.ps1` marker; the script rewrites only files with that marker, and moves any other file with the same agent `name` to `~/.claude/backups/ai_autonomous_development-<time>/` first. A real skill directory in the way is backed up the same way, unless `-Keep` names it. `~/.claude/ai_autonomous_development.json` records the clone and the keep list.
+
+Project files still win inside this repository: Claude Code and Cursor both prefer project agents over user agents with the same name. The project RTK hooks and the user RTK hooks are idempotent: each passes a command that already starts with `rtk`.
+
+Cursor does not load `.mdc` rules from `~/.cursor/rules/` in the editor; rules for every project live in Cursor Settings, Rules, User Rules. The repo rules only point at skills, and user-level skills are discovered by their description, so the script installs no rule files.
+
 ### Automation
 
 Run once per clone: `powershell -File scripts/setup_hooks.ps1` (or `bash scripts/setup_hooks.sh`). It sets `core.hooksPath` to `.githooks`.
 
 From then on, every `git commit` regenerates `.grok/skills/` and `.gemini/agents/`, stages them, and runs `validate_framework.sh` (when Python is available) and `validate_framework.ps1` (when PowerShell is available). A failing validator stops the commit.
+
+When the user-level install exists, `pre-commit` and `post-merge` also run `scripts/install_user.sh --if-installed`. That refresh adds new skills and agents, removes deleted ones, and relinks everything after the clone moves. It skips a different clone whose recorded path still exists, and it never blocks a commit.
 
 `.github/workflows/validate.yml` runs both validators on Ubuntu and Windows for every push and pull request.
 
