@@ -16,6 +16,13 @@ Discovered from `.agents/skills/`. This index is name and when, not the procedur
 | `token-economy` | Shell output, repeated scans, cache, memory, or RTK |
 | `rigorous-review` | A code review or a security review, any language |
 | `ub-mode` | Every code change: First Make it Work, Then Make it Right, Practice |
+| `architecture-patterns` | Architecture gate: every style and pattern; the architect decides after the requirements |
+| `design-patterns` | Every implement gate: Gang of Four and beyond; the implementer decides |
+| `clean-code` | Every code change: SOLID, Clean Architecture, Clean Code |
+| `twelve-factor` | Deployable services and frontends, config, logs, startup, jobs |
+| `review-analysis` | After the security gate: request vs decision vs code vs tests |
+| `security-review` | Last gate of every delivery, or /review-security |
+| `cybersecurity` | Threat model, security gate, OWASP Top 10:2025 |
 | `caveman` | `.agents/caveman.local.md` exists, or the user asks for brief replies |
 
 ## Subagents
@@ -30,7 +37,8 @@ Delegate one gate in `.claude/agents/`. Each implementer writes only the files i
 | React | `react-engineer` |
 | Merge slices, tier M or L | `integrator` |
 | Tests | `test-engineer` |
-| Review | `reviewer` |
+| Security: threat model, vulnerability gate after tests, final security review | `security-engineer` |
+| Review analysis, then final rigorous review | `reviewer` |
 | Incident, before the implementer | `diagnostics` |
 
 MCP servers for this repo are in `.mcp.json`.

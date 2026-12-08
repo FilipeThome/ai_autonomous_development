@@ -25,6 +25,13 @@ $required = @(
     ".cursor/rules/react.mdc",
     ".cursor/rules/rigorous-review.mdc",
     ".cursor/rules/ub-mode.mdc",
+    ".cursor/rules/security.mdc",
+    ".agents/skills/architecture-patterns/STYLES.md",
+    ".agents/skills/architecture-patterns/CATALOG.md",
+    ".agents/skills/design-patterns/GOF.md",
+    ".agents/skills/design-patterns/BEYOND_GOF.md",
+    ".agents/skills/cybersecurity/OWASP_TOP10_2025.md",
+    ".agents/skills/cybersecurity/API_AND_AI.md",
     ".cursor/hooks.json",
     ".cursor/hooks/rtk-rewrite.ps1",
     ".cursor/hooks/rtk-rewrite.sh",
@@ -48,6 +55,21 @@ $required = @(
     "scripts/validate_framework.sh",
     "scripts/set_caveman.ps1",
     "scripts/set_caveman.sh",
+    "scripts/sync_hosts.ps1",
+    "scripts/sync_hosts.sh",
+    "scripts/setup_hooks.ps1",
+    "scripts/setup_hooks.sh",
+    ".githooks/pre-commit",
+    "scripts/check_delivery.ps1",
+    "scripts/check_delivery.sh",
+    ".cursor/rules/security-review.mdc",
+    ".agents/skills/autonomous-delivery/RECORD_TEMPLATE.md",
+    ".gemini/hooks/rtk-rewrite.ps1",
+    ".gemini/hooks/rtk-rewrite.sh",
+    ".claude/agents/security-engineer.md",
+    ".github/agents/security-engineer.agent.md",
+    ".gemini/agents/security-engineer.md",
+    ".grok/skills/ub-mode/SKILL.md",
     "scripts/check_slices.ps1",
     "scripts/check_slices.sh",
     ".agents/skills/parallel-delivery/PLAN_TEMPLATE.md",
@@ -99,7 +121,14 @@ $skills = @(
     "rigorous-review",
     "parallel-delivery",
     "ub-mode",
-    "caveman"
+    "caveman",
+    "architecture-patterns",
+    "design-patterns",
+    "clean-code",
+    "twelve-factor",
+    "cybersecurity",
+    "review-analysis",
+    "security-review"
 )
 
 foreach ($name in $skills) {
@@ -278,6 +307,63 @@ foreach ($needle in @("rtk", "memory/cache.md", "prompt cache", "4 minutes")) {
     }
 }
 
+function Get-Text([string]$RelativePath) {
+    return Get-Content -LiteralPath (Join-Path $root $RelativePath) -Raw
+}
+$archReview = Get-Text ".agents/skills/architecture-review/SKILL.md"
+foreach ($name in @("architecture-patterns", "clean-code", "twelve-factor", "cybersecurity", "ub-mode")) {
+    if ($archReview -notmatch [regex]::Escape(".agents/skills/$name/SKILL.md")) {
+        throw "architecture-review must link $name"
+    }
+}
+$claudeIndex = Get-Text "CLAUDE.md"
+foreach ($name in @("architecture-patterns", "design-patterns", "clean-code", "twelve-factor", "cybersecurity", "security-engineer")) {
+    if ($claudeIndex -notmatch [regex]::Escape("``$name``")) {
+        throw "CLAUDE.md must index $name"
+    }
+}
+foreach ($skill in @("kotlin-spring", "java-spring", "react-frontend")) {
+    $skillText = Get-Text ".agents/skills/$skill/SKILL.md"
+    foreach ($name in @("ub-mode", "clean-code", "design-patterns", "architecture-patterns", "cybersecurity")) {
+        if ($skillText -notmatch [regex]::Escape(".agents/skills/$name/")) {
+            throw "$skill must link $name"
+        }
+    }
+}
+$styles = Get-Text ".agents/skills/architecture-patterns/STYLES.md"
+foreach ($needle in @("Layered", "Hexagonal", "Modular monolith", "Microservices", "Event-driven", "Space-based", "Serverless", "Cell-based", "Microkernel", "Requirement signals")) {
+    if ($styles -notmatch [regex]::Escape($needle)) { throw "STYLES.md missing $needle" }
+}
+$catalog = Get-Text ".agents/skills/architecture-patterns/CATALOG.md"
+foreach ($needle in @("Bounded context", "Aggregate", "Transactional outbox", "Saga", "Circuit breaker", "Strangler fig", "CQRS", "Event sourcing")) {
+    if ($catalog -notmatch [regex]::Escape($needle)) { throw "CATALOG.md missing $needle" }
+}
+$gofCount = @(Get-Content -LiteralPath (Join-Path $root ".agents/skills/design-patterns/GOF.md") | Where-Object { $_ -match "^### " }).Count
+if ($gofCount -ne 23) { throw "GOF.md must hold the 23 Gang of Four patterns (found $gofCount)" }
+$cleanCode = Get-Text ".agents/skills/clean-code/SKILL.md"
+foreach ($needle in @("SOLID", "Dependency rule", "Three laws of TDD")) {
+    if ($cleanCode -notmatch [regex]::Escape($needle)) { throw "clean-code missing $needle" }
+}
+$factorCount = @(Get-Content -LiteralPath (Join-Path $root ".agents/skills/twelve-factor/SKILL.md") | Where-Object { $_ -match "^\| (I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII) \|" }).Count
+if ($factorCount -ne 12) { throw "twelve-factor must list the twelve factors (found $factorCount)" }
+$owasp = Get-Text ".agents/skills/cybersecurity/OWASP_TOP10_2025.md"
+foreach ($i in @("01", "02", "03", "04", "05", "06", "07", "08", "09", "10")) {
+    if ($owasp -notmatch "A${i}:2025") { throw "OWASP_TOP10_2025.md missing A${i}:2025" }
+}
+$apiAi = Get-Text ".agents/skills/cybersecurity/API_AND_AI.md"
+foreach ($needle in @("API1:2023", "LLM01:2026", "ASI01")) {
+    if ($apiAi -notmatch [regex]::Escape($needle)) { throw "API_AND_AI.md missing $needle" }
+}
+if ((Get-Text "AGENTS.md") -notmatch "security engineer") { throw "AGENTS.md must name the security gate" }
+foreach ($agent in @(".claude/agents/security-engineer.md", ".github/agents/security-engineer.agent.md")) {
+    if ((Test-Path -LiteralPath (Join-Path $root $agent)) -and ((Get-Text $agent) -notmatch "\.agents/skills/cybersecurity/SKILL\.md")) {
+        throw "$agent must point at the cybersecurity skill"
+    }
+}
+if ((Get-Text ".cursor/rules/security.mdc") -notmatch "\.agents/skills/cybersecurity/SKILL\.md") {
+    throw "security rule must point at the skill"
+}
+
 $ubSkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/ub-mode/SKILL.md") -Raw
 foreach ($needle in @("First Make it Work", "Then Make it Right", "# Practice", "skip ub-mode", "Commit only when the user asks", "PIT")) {
     if ($ubSkill -notmatch [regex]::Escape($needle)) {
@@ -374,6 +460,54 @@ if ($missing -ne "{}") {
 $already = Invoke-Hook '{"tool_name":"Shell","tool_input":{"command":"rtk git status"}}'
 if ($already -ne "{}") {
     throw "RTK hook must not wrap a command that already starts with rtk"
+}
+
+if ($planText -notmatch "7\. security-review") { throw "delivery plan must end with the final security review" }
+$template = Join-Path $root ".agents/skills/autonomous-delivery/RECORD_TEMPLATE.md"
+$deliverySkill = Get-Content -LiteralPath (Join-Path $root ".agents/skills/autonomous-delivery/SKILL.md") -Raw
+$templateText = Get-Content -LiteralPath $template -Raw
+foreach ($gate in @("review-analysis", "rigorous-review", "security-review")) {
+    if ($templateText -notmatch [regex]::Escape("| $gate |")) { throw "record template missing $gate" }
+    if ($deliverySkill -notmatch [regex]::Escape($gate)) { throw "autonomous-delivery missing $gate" }
+}
+$checkDelivery = Join-Path $root "scripts/check_delivery.ps1"
+& $checkDelivery -Record $template 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) { throw "check_delivery must reject the unfilled template" }
+$filled = $templateText -replace "(?m)^<the user's request, verbatim>\r?$", "Cancel a paid order." -replace "(?m)^- <criterion.*$", "- A paid order can be cancelled."
+foreach ($pair in @(@("architect", "approved"), @("implement", "done"), @("test", "passed"), @("security", "secure"), @("review-analysis", "accepted"), @("rigorous-review", "accept"), @("security-review", "no issues"))) {
+    $filled = $filled -replace ("\| " + [regex]::Escape($pair[0]) + " \| <[^|]*> \|"), ("| " + $pair[0] + " | " + $pair[1] + " |")
+}
+$recordPath = Join-Path ([System.IO.Path]::GetTempPath()) "delivery_record_$PID.md"
+try {
+    Set-Content -LiteralPath $recordPath -Value $filled
+    & $checkDelivery -Record $recordPath | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "check_delivery must accept a complete record" }
+    Set-Content -LiteralPath $recordPath -Value ($filled -replace "\| rigorous-review \| accept \|", "| rigorous-review | reject |")
+    & $checkDelivery -Record $recordPath 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { throw "check_delivery must reject a failed gate" }
+}
+finally {
+    Remove-Item -LiteralPath $recordPath -ErrorAction SilentlyContinue
+}
+foreach ($agent in @(".claude/agents/reviewer.md", ".github/agents/reviewer.agent.md")) {
+    if ((Get-Content -LiteralPath (Join-Path $root $agent) -Raw) -notmatch "review-analysis") { throw "$agent must run review-analysis" }
+}
+if ((Get-Content -LiteralPath (Join-Path $root ".agents/skills/cybersecurity/SKILL.md") -Raw) -notmatch "security-review/SKILL\.md") {
+    throw "cybersecurity must own the final security review"
+}
+
+& (Join-Path $root "scripts/sync_hosts.ps1") -Check | Out-Null
+
+if ((Get-Content -LiteralPath (Join-Path $root ".gemini/settings.json") -Raw) -notmatch "rtk-rewrite") {
+    throw ".gemini/settings.json must call the RTK rewrite hook"
+}
+$preCommit = Get-Content -LiteralPath (Join-Path $root ".githooks/pre-commit") -Raw
+foreach ($needle in @("sync_hosts.sh", "validate_framework.ps1")) {
+    if ($preCommit -notmatch [regex]::Escape($needle)) { throw "pre-commit must call $needle" }
+}
+$workflow = Join-Path $root ".github/workflows/validate.yml"
+if ((Test-Path -LiteralPath $workflow) -and ((Get-Content -LiteralPath $workflow -Raw) -notmatch "validate_framework\.ps1")) {
+    throw "CI must run the PowerShell validator"
 }
 
 Write-Output "Framework validation passed."

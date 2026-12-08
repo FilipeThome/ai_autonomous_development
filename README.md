@@ -1,6 +1,6 @@
 # ai_autonomous_development
 
-Autonomous engineering system for Kotlin, Java, and React. One contract drives Cursor, Claude, Codex, Copilot, Gemini, Jules, and Windsurf. The host model does the work. This repository tells it how.
+Autonomous engineering system for Kotlin, Java, and React. One contract drives Grok Build (formerly Cursor), Claude, Codex, Copilot, Gemini, Jules, and Windsurf. The host model does the work. This repository tells it how.
 
 Kotlin stays a primary stack: null safety, structured concurrency, constructor injection, and clean-architecture boundaries. Java and React sit beside it. Adding a stack does not port Kotlin to Java.
 
@@ -13,27 +13,36 @@ This repository is the framework, not a sample application. The contract is [`AG
 | Feature | What it gives you |
 | --- | --- |
 | One contract | `AGENTS.md` is the full policy. Adapter files only route to it. |
-| Sequential gates | Architecture, implementation, tests, then review. The next gate starts after the current one passes. |
+| Automatic delivery pipeline | Seven gates run in order without pausing: architect, implementers, tests, security engineer, review analyst, rigorous review, and security review. Each gate writes its verdict to a delivery record; a failure loops back to the owning implementer; `check_delivery` decides when the work is done. |
 | Parallel implementers | Work is sized tier S, M, or L. Tier M and L split into slices with disjoint file ownership, one implementer per slice in its own worktree, merged wave by wave. |
 | Three stacks | Kotlin and Spring Boot, Java and Spring Boot, and React, each with a skill and a copyable template. |
 | Skills | Procedures live only in `.agents/skills/`. Routing files name which one to read. |
-| One-gate agents | Claude and Copilot each have an architect, three stack engineers, an integrator, a test engineer, a reviewer, and diagnostics. |
+| One-gate agents | Claude, Copilot, and Gemini each have an architect, three stack engineers, an integrator, a test engineer, a security engineer, a reviewer (review analyst and final rigorous review), and diagnostics. |
 | Incident path | A log or a failing command is diagnosed before anyone edits, then fixed with a regression test. |
 | Playbooks | Ticket intake, behavior-preserving refactor, diagnostics, self-healing, and learning. |
 | ub-mode | Every code change follows First Make it Work, Then Make it Right, then Practice: TDD, root-cause fixes, behavior tests, and CRAP, duplication, and mutation gates. On by default. |
 | Optional caveman | Short, dense replies that keep code, paths, and commands exact. Off by default; one command per clone turns it on at `lite`, `full`, or `ultra`. |
+| Architecture catalog | Every architecture style (layered, hexagonal, clean, modular monolith, microservices, event-driven, space-based, serverless, cell-based, and more) and over 100 integration, data, resilience, security, and migration patterns. The architect analyzes requirements and decides. |
+| Code pattern catalog | All 23 Gang of Four patterns plus enterprise, functional, concurrency, error-handling, testing, and React patterns, with Kotlin, Java, and React idioms. The implementer decides. |
+| Uncle Bob standards | SOLID, Clean Architecture, Clean Code, and component principles, applied with ub-mode on every change. |
+| Twelve-Factor | The twelve factors plus API first, telemetry, and security, mapped to Spring Boot and React. |
+| Security engineer | Threat models and a security gate based on OWASP Top 10:2025, the API, LLM 2026, and Agentic 2026 Top 10 lists, and ASVS 5.0. |
 | Strict review | A code-review stage and an OWASP Top 10:2025 security-review stage. Accept requires both to pass. |
+| Review analyst | Checks the code against your request, the architect's decision, the tests, and itself. Every acceptance criterion must trace to code and a test. |
+| Final security review | The `review-security` setting ported to every host: the whole branch diff, a severity table, no automatic fixes. |
+| Every host in sync | Generated adapters for Grok Build (`.grok/skills/`) and Gemini CLI (`.gemini/agents/`), plus RTK hooks for Cursor, Claude, Grok Build, and Gemini. |
+| Automation | A versioned pre-commit hook regenerates the adapters and runs both validators; GitHub Actions runs them on Ubuntu and Windows for every push and pull request. |
 | Token economy | Durable memory, a short fact cache, a stable prompt prefix, and optional RTK shell compression. |
 | Live docs and UI checks | Context7 for current library APIs. Playwright for flows a person can click through. |
-| Framework check | `scripts/validate_framework.ps1` and `scripts/validate_framework.sh` fail when the contract, skills, MCP pins, or hooks drift. |
+| Framework check | `scripts/validate_framework.ps1` and `scripts/validate_framework.sh` fail when the contract, skills, agents, adapters, MCP pins, or hooks drift. |
 
 Scripts print a plan. They do not launch a model, and nothing in this repo names a vendor or an `AI_RUNNER`.
 
 ## Prerequisites
 
-- A host that reads `AGENTS.md`: Cursor, Claude Code, Codex, Copilot, Gemini CLI, Jules, or Windsurf.
+- A host that reads `AGENTS.md`: Grok Build (desktop, formerly Cursor, or TUI), Claude Code, Codex, Copilot, Gemini CLI, Jules, or Windsurf.
 - PowerShell for `scripts/*.ps1` on Windows. Bash for the `scripts/*.sh` twins on Git Bash, macOS, or Linux.
-- Python 3.10+ only for the optional caveman note compactor.
+- Python 3 for `scripts/validate_framework.sh` and the caveman note compactor. On Windows the pre-commit hook runs the PowerShell validator when Python is missing.
 - Node.js on `PATH` so `npx` can start the MCP servers.
 - Git with `git worktree` for tier M or L work, where each parallel implementer gets its own worktree.
 - Optional: [Rust Token Killer](https://github.com/rtk-ai/rtk) on `PATH`. The hooks no-op until `rtk` exists. Confirm the binary with `rtk gain` so it is Rust Token Killer and not the unrelated Rust Type Kit package.
@@ -41,6 +50,12 @@ Scripts print a plan. They do not launch a model, and nothing in this repo names
 ## Quick start
 
 Open this repository in the host. The rules, skills, and MCP config are already wired.
+
+Enable the git hooks once per clone. Every commit then regenerates the Grok and Gemini adapters and runs the validators:
+
+```powershell
+powershell -File scripts/setup_hooks.ps1
+```
 
 Validate the framework:
 
@@ -66,7 +81,13 @@ Work across several boundaries starts from a slice plan. This checks the plan an
 powershell -File scripts/run_delivery.ps1 -Task "describe the change" -Plan .agents/plans/<task-id>.md
 ```
 
-`scripts/run_delivery.sh` takes the same `-Task`, `-LogFile`, and `-Plan` (`--task`, `--log-file`, and `--plan` also work). Diagnostics is gate 0 only when a log path is set.
+Check that a delivery passed every gate:
+
+```powershell
+powershell -File scripts/check_delivery.ps1 -Record .agents/runs/<task-id>.md
+```
+
+`scripts/run_delivery.sh` takes the same `-Task`, `-LogFile`, `-Plan`, and `-Record` (`--task`, `--log-file`, `--plan`, and `--record` also work). Diagnostics is gate 0 only when a log path is set.
 
 Check RTK:
 
@@ -84,12 +105,12 @@ Tell the host the outcome in plain language. It classifies the task, then walks 
 | You are doing | What happens |
 | --- | --- |
 | Asking a question | The agent answers and stops. No design gate, no edit. |
-| A small fix inside one existing boundary | Implementation, then the real test command, then review. |
-| A feature, a new module, a public API, persistence, security, or a cross-stack change | Architecture first. Code starts after the decision is `approved`. |
+| A small fix inside one existing boundary | Implementation, tests, security when a trust boundary changed, review analysis, rigorous review, and security review. The architect gate is skipped. |
+| A feature, a new module, a public API, persistence, security, or a cross-stack change | The full pipeline. The architect analyzes the requirements and chooses the style and patterns; code starts after the decision is `approved`. |
 | Work across two or more independent boundaries | Tier M or L. The architect returns a slice plan, implementers run in parallel on their own files, and the integrator merges. |
 | A red command, a CI log, or a stack trace | Diagnostics states one root cause, then the implementer applies the smallest fix and a regression test. |
 | A refactor | Structure changes only while a behavior-preserving test is already green. |
-| A code review or a security review | Review only. The agent does not edit the change under review. |
+| A code review or a security review | Review only, with `rigorous-review` or `security-review` (`/review-security`). The agent does not edit the change under review. |
 
 Examples you can paste to the agent:
 
@@ -118,7 +139,9 @@ In Claude Code, `/deliver` follows `AGENTS.md` and `.agents/skills/autonomous-de
 - The real test command for that stack passes.
 - Architecture boundaries hold.
 - Memory rules hold.
-- The reviewer accepts.
+- The security engineer finds no critical or high vulnerability.
+- The review analyst accepts, the rigorous review says `Verdict: accept`, and the security review has no critical or high finding.
+- `scripts/check_delivery.ps1 -Record .agents/runs/<task-id>.md` passes.
 
 A repeated mistake becomes one sentence in `memory/memory.md` and one pattern in `memory/error_patterns.md`.
 
@@ -131,10 +154,12 @@ Copy these into the application (or the monorepo root):
 - `memory/` including `memory/cache.md`
 - `.agents/skills/`
 - `scripts/check_slices.ps1` and `scripts/check_slices.sh` when work will run with parallel implementers. Plans go in `.agents/plans/`.
+- `scripts/check_delivery.ps1` and `scripts/check_delivery.sh`. Delivery records go in `.agents/runs/`.
+- `scripts/sync_hosts.*`, `scripts/setup_hooks.*`, and `.githooks/` to keep the Grok and Gemini adapters generated and validated on commit.
 - `.cursor/mcp.json`, `.mcp.json`, and `.vscode/mcp.json`
 - `.cursor/hooks.json` and `.cursor/hooks/rtk-rewrite.ps1` when shell output should be compressed in Cursor
 - `.claude/hooks/rtk-rewrite.ps1` and the hook block in `.claude/settings.json` when using Claude Code
-- `.cursor/rules/` for Cursor, `.github/` for Copilot, `.claude/` for Claude Code, `.gemini/settings.json` for Gemini CLI
+- `.cursor/rules/` for Cursor and Grok Build desktop, `.grok/skills/` for Grok Build TUI, `.github/` for Copilot, `.claude/` for Claude Code, `.gemini/` (settings, agents, hooks) for Gemini CLI
 
 Then copy one stack template to that application's root and name it `AGENTS.md`:
 
@@ -148,7 +173,7 @@ Replace the facts in `memory/cache.md` with facts about that application. Keep t
 
 ## How a change is delivered
 
-Gates run in order. Each implementer writes only the files its slice owns. Tests do not edit production code; a failure goes back to the implementer that owns the failing file. Review starts only after the suite is green.
+The orchestrator runs every gate in order, automatically, without waiting for you between gates. Each implementer writes only the files its slice owns. Every gate writes its verdict to the delivery record `.agents/runs/<task-id>.md` (template: `.agents/skills/autonomous-delivery/RECORD_TEMPLATE.md`). A failure goes back to the implementer that owns the file, and gates 3 to 7 run again on the fixed code; after three failed loops of one gate the work stops as `blocked`. The delivery is done when `scripts/check_delivery.ps1 -Record .agents/runs/<task-id>.md` passes.
 
 0. **Diagnostics**, only when the task includes a log or a failing command. Read `ai/observability/diagnostics.md` and `.agents/skills/diagnostics-self-heal/SKILL.md`.
 1. **Architect**, except for a question or a small fix inside an existing boundary. Reply shape is in `.agents/skills/architecture-review/SKILL.md`. The reply sizes the work as tier S, M, or L, and includes a slice plan for M and L. `changes required` or a rejected plan stops the work.
@@ -156,7 +181,12 @@ Gates run in order. Each implementer writes only the files its slice owns. Tests
 
    **Integrate**, tier M or L only. The `integrator` checks each slice branch and merges wave by wave. It does not edit code.
 3. **Test** with the command in the target application's `AGENTS.md`, on the merged branch when there are slices. This framework's command is `powershell -File scripts/validate_framework.ps1`.
-4. **Review**. The delivery reviewer rejects architecture, test, or memory-rule failures. A request for a code review or a security review also runs `.agents/skills/rigorous-review/SKILL.md`.
+4. **Security**. The `security-engineer` hunts vulnerabilities in the diff, dependencies, and configuration with `.agents/skills/cybersecurity/SKILL.md`, when a trust boundary changed. A critical or high finding goes back to the implementer.
+5. **Review analysis**. The `reviewer` checks the code against your request, the architect's decision, the tests, and itself (`.agents/skills/review-analysis/SKILL.md`). Every acceptance criterion must trace to code and a test.
+6. **Rigorous review**. The `reviewer` runs `.agents/skills/rigorous-review/SKILL.md`: code-review stage, then security-review stage. Needs `Verdict: accept`.
+7. **Security review**. The `security-engineer` (or the host's own `security-review` subagent on Cursor or Grok Build) runs `.agents/skills/security-review/SKILL.md` on the whole branch diff and reports a severity table. Passes with no critical or high finding.
+
+Gates 6 and 7 always run, even when gate 4 was skipped.
 
 Use the host's strongest model for architecture and review. Use the host's selected model for everything else. Do not hardcode a vendor.
 
@@ -277,6 +307,15 @@ Skills stay in `.agents/skills/` only. They are not copied into `.claude/skills/
 | `rigorous-review` | A code review or a security review, any language |
 | `ub-mode` | Every code change. On by default |
 | `caveman` | `.agents/caveman.local.md` exists, or the user asks for brief replies |
+| `architecture-patterns` | Architecture gate. `STYLES.md` has every style, a quality-attribute matrix, and requirement signals; `CATALOG.md` has the patterns. The architect decides |
+| `design-patterns` | Every implement gate. `GOF.md` has the 23 Gang of Four patterns; `BEYOND_GOF.md` the rest and the anti-patterns. The implementer decides |
+| `clean-code` | Every code change: SOLID, Clean Architecture, Clean Code, component principles |
+| `twelve-factor` | Deployable services and frontends |
+| `cybersecurity` | Threat model and security gate; `OWASP_TOP10_2025.md`, `API_AND_AI.md` |
+| `review-analysis` | Review analyst gate: request vs decision vs code vs tests |
+| `security-review` | Final gate of every delivery, or /review-security: severity table, no fixes |
+
+The architect reaches these through `architecture-review`; the implementers through their stack skill (`kotlin-spring`, `java-spring`, `react-frontend`); the reviewer through `autonomous-delivery` and `rigorous-review`. No agent file needs to name them.
 
 `rigorous-review` reads `CODE_REVIEW.md`, then `SECURITY_REVIEW.md`. `LANGUAGE_HAZARDS.md` is read only for languages present in the diff. `MARKET_PATTERNS.md` maps the attack surface to OWASP Top 10:2025, and the reply lists the categories touched. A blocker or a major fails that stage. `Verdict: accept` requires both stages to pass. Findings use `path:line — blocker | major — rule — why it fails — required change`.
 
@@ -324,16 +363,19 @@ Delegate one gate. Implementation, tests, and review never run in parallel on th
 | React | `react-engineer.md` | `react-engineer.agent.md` |
 | Merge slices, tier M or L | `integrator.md` | `integrator.agent.md` |
 | Tests | `test_engineer.md` | `test-engineer.agent.md` |
-| Review | `reviewer.md` | `reviewer.agent.md` |
+| Security: threat model, vulnerability gate, final security review | `security-engineer.md` | `security-engineer.agent.md` |
+| Review analysis, then final rigorous review | `reviewer.md` | `reviewer.agent.md` |
 | Incident, before the implementer | `diagnostics.md` | `diagnostics.agent.md` |
 
-The architect and the reviewer do not edit application code. The integrator merges and does not edit code. The test engineer runs the suite and returns failures. Stack engineers are the only writers, each inside its own slice.
+Gemini CLI gets the same agents in `.gemini/agents/`, generated from the Claude files by `scripts/sync_hosts.*`; read-only agents keep read-only tools there.
+
+The architect, the security engineer, and the reviewer do not edit application code. The integrator merges and does not edit code. The test engineer runs the suite and returns failures. Stack engineers are the only writers, each inside its own slice.
 
 Claude commands live in `.claude/commands/`:
 
 | Command | Effect |
 | --- | --- |
-| `/deliver` | Read memory, architecture when the change crosses a boundary, implement with the matching skill, run tests, review. |
+| `/deliver` | Run the full pipeline from `.agents/skills/autonomous-delivery/SKILL.md`: architect, implement, test, security, review analysis, rigorous review, security review, with a delivery record. |
 | `/devin` | The same delivery path, with the gates kept sequential and only same-wave implementers in parallel. |
 
 ## Playbooks
@@ -356,11 +398,12 @@ The files below are already set for this repository. Copy the same set into a ta
 
 | Host | How it loads the contract | What else to keep |
 | --- | --- | --- |
-| Cursor | `AGENTS.md`, plus `.cursor/rules/orchestrator.mdc` (`alwaysApply: true`) | Glob rules, `rigorous-review.mdc`, `.cursor/hooks.json`, `.cursor/mcp.json` |
+| Grok Build desktop (formerly Cursor) | `AGENTS.md`, plus `.cursor/rules/orchestrator.mdc` (`alwaysApply: true`) | Glob rules, `rigorous-review.mdc`, `ub-mode.mdc`, `security.mdc`, `.cursor/hooks.json`, `.cursor/mcp.json` |
+| Grok Build TUI | Reads `AGENTS.md` and `CLAUDE.md` in every directory from the repo root down | `.grok/skills/` routers (generated), hooks from `.claude/settings.json` and `.cursor/hooks.json`. It ignores `.mdc` rules, so policy stays in `AGENTS.md` |
 | Claude Code | `CLAUDE.md` imports `AGENTS.md` and indexes skills and subagents | `.claude/agents/`, `.claude/commands/`, `.claude/settings.json`, `.mcp.json` |
 | Codex | Reads `AGENTS.md` and discovers `.agents/skills/` | Skills only; do not restate the contract |
 | Copilot | `.github/copilot-instructions.md` points at `AGENTS.md` | `.github/instructions/`, `.github/agents/`, `.vscode/mcp.json` |
-| Gemini CLI | `.gemini/settings.json` sets `context.fileName` to `AGENTS.md` | There is no `GEMINI.md` |
+| Gemini CLI | `.gemini/settings.json` sets `context.fileName` to `AGENTS.md` | Discovers `.agents/skills/` natively; subagents in `.gemini/agents/` (generated from `.claude/agents/`). There is no `GEMINI.md` |
 | Jules | Reads `AGENTS.md` | No extra adapter in this repo |
 | Windsurf | Reads `AGENTS.md` | No extra adapter in this repo |
 
@@ -399,14 +442,27 @@ GitHub stays optional. `mcp/optional.github.json` calls `https://api.githubcopil
 
 The validator rejects MCP files that contain a token-shaped string or `@latest`.
 
+### Grok Build and Gemini adapters
+
+`.agents/skills/` and `.claude/agents/` are the sources. `scripts/sync_hosts.ps1` (or `.sh`) generates a router per skill in `.grok/skills/` for Grok Build and a subagent per Claude agent in `.gemini/agents/` for Gemini CLI. Read-only agents keep read-only tools there. Run it after changing a skill or an agent; validation fails when the generated files drift. Do not edit the generated files.
+
+### Automation
+
+Run once per clone: `powershell -File scripts/setup_hooks.ps1` (or `bash scripts/setup_hooks.sh`). It sets `core.hooksPath` to `.githooks`.
+
+From then on, every `git commit` regenerates `.grok/skills/` and `.gemini/agents/`, stages them, and runs `validate_framework.sh` (when Python is available) and `validate_framework.ps1` (when PowerShell is available). A failing validator stops the commit.
+
+`.github/workflows/validate.yml` runs both validators on Ubuntu and Windows for every push and pull request.
+
 ### RTK hooks
 
 [Rust Token Killer](https://github.com/rtk-ai/rtk) compresses shell output before a model reads it.
 
 | Host | Hook |
 | --- | --- |
-| Cursor | `.cursor/hooks.json` runs `.cursor/hooks/rtk-rewrite.ps1` on `preToolUse` for `Shell` and `Bash`. |
+| Cursor / Grok Build | `.cursor/hooks.json` runs `.cursor/hooks/rtk-rewrite.ps1` on `preToolUse` for `Shell` and `Bash`. The Grok Build TUI reads this file and `.claude/settings.json` too. |
 | Claude Code | `.claude/settings.json` runs `.claude/hooks/rtk-rewrite.ps1` on `PreToolUse` for `Bash`. |
+| Gemini CLI | `.gemini/settings.json` runs `.gemini/hooks/rtk-rewrite.ps1` on `BeforeTool` for `run_shell_command`; on macOS or Linux point it at `bash .gemini/hooks/rtk-rewrite.sh`. |
 
 On macOS or Linux, point the hook commands at the Bash twins: `bash .cursor/hooks/rtk-rewrite.sh` in `.cursor/hooks.json`, and `bash .claude/hooks/rtk-rewrite.sh` in `.claude/settings.json`. Each passes the payload to `rtk hook cursor` or `rtk hook claude`, and prints `{}` when `rtk` is missing.
 
@@ -464,6 +520,10 @@ powershell -File scripts/check_slices.ps1 -Plan .agents/plans/<task-id>.md -Wave
 powershell -File scripts/setup_rtk.ps1
 powershell -File scripts/setup_rtk.ps1 -Apply
 powershell -File scripts/set_caveman.ps1 -Level full
+powershell -File scripts/check_delivery.ps1 -Record .agents/runs/<task-id>.md
+powershell -File scripts/sync_hosts.ps1
+powershell -File scripts/sync_hosts.ps1 -Check
+powershell -File scripts/setup_hooks.ps1
 ```
 
 ```bash
@@ -473,6 +533,10 @@ scripts/run_delivery.sh -Task "<task>" -LogFile ./failure.log
 scripts/check_slices.sh -Plan .agents/plans/<task-id>.md -Waves
 scripts/setup_rtk.sh --apply
 scripts/set_caveman.sh full
+scripts/check_delivery.sh -Record .agents/runs/<task-id>.md
+scripts/sync_hosts.sh
+scripts/sync_hosts.sh --check
+scripts/setup_hooks.sh
 ```
 
 ## Layout
@@ -483,7 +547,12 @@ scripts/set_caveman.sh full
 | `CLAUDE.md` | Claude routing: skill index and subagents |
 | `README.md` | This guide |
 | `docs/architecture.md` | Accepted decisions |
-| `.gemini/settings.json` | Points Gemini CLI at `AGENTS.md` |
+| `.gemini/settings.json` | Points Gemini CLI at `AGENTS.md` and registers its RTK hook |
+| `.gemini/agents/` | Gemini subagents, generated from `.claude/agents/`. Do not edit |
+| `.gemini/hooks/rtk-rewrite.ps1`, `.gemini/hooks/rtk-rewrite.sh` | Gemini `BeforeTool` hook that rewrites shell commands through RTK |
+| `.grok/skills/` | Grok Build skill routers, generated from `.agents/skills/`. Do not edit |
+| `.githooks/pre-commit` | Regenerates adapters and runs both validators on every commit |
+| `.github/workflows/validate.yml` | Runs both validators on Ubuntu and Windows in CI |
 | `.cursor/rules/` | Cursor rules. Orchestrator always applies; stack rules are glob-scoped |
 | `.cursor/hooks.json` | Cursor hook entry |
 | `.cursor/hooks/rtk-rewrite.ps1` | Rewrites a shell command through RTK, or leaves it unchanged |
@@ -497,6 +566,7 @@ scripts/set_caveman.sh full
 | `.github/agents/` | The same gates for Copilot |
 | `.agents/skills/` | Procedures, loaded when the task matches |
 | `.agents/plans/` | Slice plans for tier M or L work, one per task, committed before fan-out |
+| `.agents/runs/` | Delivery records, one per task, with every gate's verdict |
 | `ai/` | Ticket, refactor, diagnostics, self-healing, and learning checklists |
 | `memory/` | Rules, context, error patterns, and the fact cache |
 | `stacks/` | Templates to copy into a target application |
@@ -511,6 +581,9 @@ scripts/set_caveman.sh full
 | `scripts/setup_rtk.sh` | Same on bash |
 | `scripts/check_slices.ps1` | Checks a slice plan, prints waves, checks a slice branch, names a file's owner |
 | `scripts/check_slices.sh` | Same checks on bash |
+| `scripts/check_delivery.ps1`, `scripts/check_delivery.sh` | Pass only when a delivery record shows all seven gates passed in order |
+| `scripts/sync_hosts.ps1`, `scripts/sync_hosts.sh` | Generate `.grok/skills/` and `.gemini/agents/`; `-Check` fails on drift |
+| `scripts/setup_hooks.ps1`, `scripts/setup_hooks.sh` | Point `core.hooksPath` at `.githooks` |
 
 ## What validation checks
 
@@ -527,7 +600,12 @@ scripts/set_caveman.sh full
 - The Cursor RTK hook passes a command through, or returns one rewritten command. It does not wrap a command that already starts with `rtk`.
 - `ub-mode` holds its three phases, the skip phrase, and the commit rule. `CLAUDE.md` and a Cursor rule route to it.
 - `caveman` names its levels and flag file, the flag files stay gitignored, `set_caveman` writes and removes both files, and the compactor tests pass.
+- `architecture-patterns`, `design-patterns`, `clean-code`, `twelve-factor`, and `cybersecurity` exist with their reference files, and the architecture-review and stack skills link them.
+- The security-engineer agent, wherever present (Claude or Copilot), names the `cybersecurity` skill.
 - `rigorous-review` names `MARKET_PATTERNS.md` and the OWASP:2025 line. `*.sh` files stay on LF.
+- The delivery plan ends with the final security review. `check_delivery` rejects the unfilled template and a failed gate, and accepts a complete record. The reviewer agents run `review-analysis`, and `cybersecurity` owns the final security review.
+- `.grok/skills/` and `.gemini/agents/` match what `sync_hosts` would generate.
+- The Gemini RTK hook is registered and passes commands through when `rtk` is missing. The pre-commit hook syncs adapters and runs the PowerShell validator, and CI runs it too.
 
 A passing run prints `Framework validation passed.`
 

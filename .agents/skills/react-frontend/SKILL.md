@@ -6,6 +6,17 @@ disable-model-invocation: true
 
 # React
 
+## Practices
+
+Read these with this skill on every change. They are not optional:
+
+- `.agents/skills/ub-mode/SKILL.md`: the workflow. First Make it Work, Then Make it Right, Practice.
+- `.agents/skills/clean-code/SKILL.md`: SOLID, the dependency rule, and the smells that block the gate.
+- `.agents/skills/design-patterns/SKILL.md`: you decide which pattern, if any, fits the force in front of you.
+- `.agents/skills/twelve-factor/SKILL.md`: when you touch runtime configuration, environment variables, or the build.
+- Follow the `Style` and `Patterns` lines of the architecture decision; read `.agents/skills/architecture-patterns/CATALOG.md` for the pattern it names.
+- When the change touches a trust boundary, apply `.agents/skills/cybersecurity/OWASP_TOP10_2025.md` for the categories involved.
+
 ## Before editing
 
 1. Read `package.json`, the lockfile, and `stacks/react/AGENTS.template.md`.
