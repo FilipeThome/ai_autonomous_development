@@ -23,7 +23,7 @@ Gates are sequential. Only implementers run in parallel, and only on slices whos
 
 ## Engineering practices
 
-The architect and every implementer apply these on every change, through the skills they already read: `ub-mode` (workflow), `clean-code` (SOLID, Clean Architecture, Clean Code), `design-patterns` (Gang of Four and beyond; the implementer picks the pattern), `architecture-patterns` (every style; the architect picks), `twelve-factor` (deployables), and `cybersecurity` (OWASP Top 10:2025, for the security engineer and any trust-boundary change).
+Every role (architect, implementers, test engineer, security engineer, reviewer, integrator) follows `engineering-principles`: SOLID, DRY, KISS, YAGNI, separation of concerns, Law of Demeter, tell don't ask, CQS, GRASP, CUPID, and the architecture, testing, security, and collaboration principles, each with an ID that findings cite. The architect and every implementer also apply, through the skills they already read: `ub-mode` (workflow), `clean-code` (SOLID, Clean Architecture, Clean Code), `design-patterns` (Gang of Four and beyond; the implementer picks the pattern), `architecture-patterns` (every style; the architect picks), `twelve-factor` (deployables), and `cybersecurity` (OWASP Top 10:2025, for the security engineer and any trust-boundary change).
 
 ## Modes
 

@@ -24,6 +24,7 @@ This repository is the framework, not a sample application. The contract is [`AG
 | Optional caveman | Short, dense replies that keep code, paths, and commands exact. Off by default; one command per clone turns it on at `lite`, `full`, or `ultra`. |
 | Architecture catalog | Every architecture style (layered, hexagonal, clean, modular monolith, microservices, event-driven, space-based, serverless, cell-based, and more) and over 100 integration, data, resilience, security, and migration patterns. The architect analyzes requirements and decides. |
 | Code pattern catalog | All 23 Gang of Four patterns plus enterprise, functional, concurrency, error-handling, testing, and React patterns, with Kotlin, Java, and React idioms. The implementer decides. |
+| Engineering principles | One catalog every role follows, each principle with an ID: SOLID, DRY, KISS, YAGNI, separation of concerns, Law of Demeter, tell don't ask, CQS, GRASP, CUPID, fail fast, make illegal states unrepresentable, plus architecture, testing, security, and collaboration principles. Findings cite the ID, and a fixed order resolves tensions between principles. |
 | Uncle Bob standards | SOLID, Clean Architecture, Clean Code, and component principles, applied with ub-mode on every change. |
 | Twelve-Factor | The twelve factors plus API first, telemetry, and security, mapped to Spring Boot and React. |
 | Security engineer | Threat models and a security gate based on OWASP Top 10:2025, the API, LLM 2026, and Agentic 2026 Top 10 lists, and ASVS 5.0. |
@@ -307,6 +308,7 @@ Skills stay in `.agents/skills/` only. They are not copied into `.claude/skills/
 | `rigorous-review` | A code review or a security review, any language |
 | `ub-mode` | Every code change. On by default |
 | `caveman` | `.agents/caveman.local.md` exists, or the user asks for brief replies |
+| `engineering-principles` | Every gate. `PRINCIPLES.md` has each principle's ID, rule, how to apply it, the violation signal reviewers cite, and how to resolve tensions |
 | `architecture-patterns` | Architecture gate. `STYLES.md` has every style, a quality-attribute matrix, and requirement signals; `CATALOG.md` has the patterns. The architect decides |
 | `design-patterns` | Every implement gate. `GOF.md` has the 23 Gang of Four patterns; `BEYOND_GOF.md` the rest and the anti-patterns. The implementer decides |
 | `clean-code` | Every code change: SOLID, Clean Architecture, Clean Code, component principles |

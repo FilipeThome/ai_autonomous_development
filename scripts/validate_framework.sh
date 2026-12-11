@@ -64,7 +64,7 @@ skills=(
   react-frontend diagnostics-self-heal token-economy rigorous-review
   parallel-delivery ub-mode caveman
   architecture-patterns design-patterns clean-code twelve-factor cybersecurity
-  review-analysis security-review
+  review-analysis security-review engineering-principles
 )
 for name in "${skills[@]}"; do
   path=".agents/skills/$name/SKILL.md"
@@ -282,6 +282,15 @@ sed 's/| rigorous-review | accept |/| rigorous-review | reject |/' "$tmp/record.
 grep -q "review-analysis" .claude/agents/reviewer.md || fail ".claude/agents/reviewer.md must run review-analysis"
 grep -q "review-analysis" .github/agents/reviewer.agent.md || fail ".github/agents/reviewer.agent.md must run review-analysis"
 grep -q "security-review/SKILL.md" .agents/skills/cybersecurity/SKILL.md || fail "cybersecurity must own the final security review"
+ep=.agents/skills/engineering-principles
+[[ -f "$ep/PRINCIPLES.md" ]] || fail "engineering-principles missing PRINCIPLES.md"
+for needle in DES-SRP DES-DRY DES-KISS DES-YAGNI DES-LOD DES-TDA DES-CQS DES-GRASP DES-CUPID ARC-DEP TST-FIRST SEC-LP COL-SMALL "Tensions and resolutions"; do
+  grep -Fq "$needle" "$ep/PRINCIPLES.md" || fail "PRINCIPLES.md missing $needle"
+done
+for skill in architecture-review kotlin-spring java-spring react-frontend review-analysis rigorous-review cybersecurity autonomous-delivery; do
+  grep -q "engineering-principles" ".agents/skills/$skill/SKILL.md" || fail "$skill must link engineering-principles"
+done
+grep -q "engineering-principles" AGENTS.md || fail "AGENTS.md must name engineering-principles"
 grep -q "rtk-rewrite" .gemini/settings.json || fail ".gemini/settings.json must call the RTK rewrite hook"
 gemini_out="$(printf '%s' '{"tool_name":"run_shell_command","tool_input":{"command":"git status"}}' |
   env PATH="$tmp/empty" /bin/bash .gemini/hooks/rtk-rewrite.sh 2>/dev/null)"

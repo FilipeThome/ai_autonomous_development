@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Clean code
 
-`ub-mode` is the workflow (First Make it Work, Then Make it Right, Practice). This skill is the standard the code is held to. Both apply to every code change.
+`ub-mode` is the workflow (First Make it Work, Then Make it Right, Practice). This skill is the standard the code is held to. Both apply to every code change. The full catalog of principles with IDs, roles, and tensions (DRY, KISS, YAGNI, Law of Demeter, GRASP, CUPID, and more) is `.agents/skills/engineering-principles/SKILL.md`.
 
 ## SOLID
 

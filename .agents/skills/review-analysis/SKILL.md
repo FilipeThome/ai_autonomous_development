@@ -32,6 +32,7 @@ Read only. Do not edit code. Return each finding to the implementer that owns th
 - Names, types, and errors are consistent with the module's glossary and the rest of the codebase.
 - No contradiction between code, tests, configuration, and documentation touched by the change.
 - No dead code, duplicated logic that must change together, or TODO left for the behavior that was asked.
+- Every principle in `.agents/skills/engineering-principles/SKILL.md` that applies to the change; cite its ID in the finding.
 - The smells in `.agents/skills/clean-code/SKILL.md`, the anti-patterns in `.agents/skills/design-patterns/BEYOND_GOF.md`, a pattern with no named force, and the `.agents/skills/twelve-factor/SKILL.md` checklist.
 - The memory rules hold. Kotlin was not ported to Java without a request.
 

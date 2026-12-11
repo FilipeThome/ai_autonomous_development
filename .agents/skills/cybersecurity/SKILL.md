@@ -29,7 +29,7 @@ The current OWASP Top 10 for web applications is the 2025 edition (announced Nov
 2. Classify the data: public, internal, personal, sensitive (credentials, payment, health), and which law or contract applies.
 3. Apply STRIDE to each element that crosses a boundary: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.
 4. Map each threat to an OWASP category and to an ASVS 5.0 requirement area. Use level 1 for low-risk apps, level 2 as the default for apps holding personal data, level 3 for high-value targets.
-5. Name the control that is present, or the one that is missing. A control that exists only in the client is missing.
+5. Name the control that is present, or the one that is missing, and the `SEC-*` principle from `.agents/skills/engineering-principles/PRINCIPLES.md` it upholds. A control that exists only in the client is missing.
 6. Trace before claiming. A finding needs a location, the attack, the impact, and the fix. An untraced suspicion goes under `Not claimed`.
 7. Check the supply chain: new or changed dependencies, install scripts, pinned versions, provenance, known vulnerabilities.
 8. Check the test: every new security control has a test proving the forbidden action fails.
