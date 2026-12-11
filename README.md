@@ -653,7 +653,7 @@ A passing run prints `Framework validation passed.`
 
 ## Project name
 
-The name inside the repository is `ai_autonomous_development`. The folder on disk can remain `kotlin_ai_autonomous` while this workspace is open. Rename that directory after closing it if the path should match.
+The name inside the repository is `ai_autonomous_development`.
 
 ## License
 
