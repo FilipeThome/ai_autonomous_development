@@ -1,6 +1,6 @@
 ---
 name: autonomous-delivery
-description: Runs the full delivery pipeline for a feature, bugfix, or ticket across Kotlin, Java, and React - architect, implementers (parallel on disjoint slices), tests, security engineer, review analyst, then a final rigorous review and security review - with a delivery record that proves every gate passed in order. Use when the user asks to deliver, implement, fix, or finish a change.
+description: Runs the full delivery pipeline for a feature, bugfix, or ticket across Kotlin, Java, React, Rust, Python, and Go - architect, implementers (parallel on disjoint slices), tests, security engineer, review analyst, then a final rigorous review and security review - with a delivery record that proves every gate passed in order. Use when the user asks to deliver, implement, fix, or finish a change.
 disable-model-invocation: true
 ---
 
@@ -21,7 +21,7 @@ Classify and size. A question gets an answer and stops; no record is needed. A s
 | # | Gate | Who | Procedure | Pass |
 | --- | --- | --- | --- | --- |
 | 1 | architect | `architect` (threat model from `security-engineer` when security-relevant) | `.agents/skills/architecture-review/SKILL.md` | `approved`, or `skipped: <reason>` for a small fix inside one boundary |
-| 2 | implement | `kotlin-engineer`, `java-engineer`, `react-engineer`; `integrator` for slices | stack skill, `ub-mode`, `.agents/skills/parallel-delivery/SKILL.md` for tier M or L | `done` |
+| 2 | implement | `kotlin-engineer`, `java-engineer`, `react-engineer`, `rust-engineer`, `python-engineer`, `go-engineer`; `integrator` for slices | stack skill, `ub-mode`, `.agents/skills/parallel-delivery/SKILL.md` for tier M or L | `done` |
 | 3 | test | `test-engineer` | the real test command of the target application, on the integrated branch; tests hold the `TST-*` principles in `.agents/skills/engineering-principles/PRINCIPLES.md` | `passed` |
 | 4 | security | `security-engineer` | `.agents/skills/cybersecurity/SKILL.md`: vulnerability hunt on the diff, dependencies, and configuration | `secure`, or `skipped: <reason>` when no trust boundary changed |
 | 5 | review-analysis | `reviewer` | `.agents/skills/review-analysis/SKILL.md`: request vs decision vs code vs tests, and code vs itself | `accepted` |

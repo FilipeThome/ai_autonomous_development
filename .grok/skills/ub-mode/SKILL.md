@@ -1,6 +1,6 @@
 ---
 name: ub-mode
-description: Disciplined way to write or change code - First Make it Work, Then Make it Right, then Practice. On by default for every code change in Kotlin, Java, React, or any language - implementation, refactoring, bug fixes, and tests. Use unless the user says "skip ub-mode" for that message.
+description: Disciplined way to write or change code - First Make it Work, Then Make it Right, then Practice. On by default for every code change in Kotlin, Java, React, Rust, Python, Go, or any language - implementation, refactoring, bug fixes, and tests. Use unless the user says "skip ub-mode" for that message.
 ---
 
 # ub-mode

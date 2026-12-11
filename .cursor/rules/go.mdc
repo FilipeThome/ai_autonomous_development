@@ -1,0 +1,9 @@
+---
+description: Go conventions
+globs: "**/*.go"
+alwaysApply: false
+---
+
+# Go
+
+Follow `.agents/skills/go-backend/SKILL.md`. Keep this package in Go.

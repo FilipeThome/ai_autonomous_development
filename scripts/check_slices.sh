@@ -91,8 +91,8 @@ esac
 
 for s in "${NAMES[@]}"; do
   case "${AGENT[$s]}" in
-    kotlin-engineer|java-engineer|react-engineer|diagnostics) ;;
-    *) errors+=("Slice $s: Agent must be kotlin-engineer, java-engineer, react-engineer, or diagnostics") ;;
+    kotlin-engineer|java-engineer|react-engineer|rust-engineer|python-engineer|go-engineer|diagnostics) ;;
+    *) errors+=("Slice $s: Agent must be kotlin-engineer, java-engineer, react-engineer, rust-engineer, python-engineer, go-engineer, or diagnostics") ;;
   esac
   [[ -n "${OWNS[$s]}" ]] || errors+=("Slice $s: Owns is empty")
   [[ -n "${DEPS[$s]}" ]] || errors+=("Slice $s: Depends is missing (use -)")

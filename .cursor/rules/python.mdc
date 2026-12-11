@@ -1,0 +1,9 @@
+---
+description: Python conventions
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Python
+
+Follow `.agents/skills/python-backend/SKILL.md`. Keep this module in Python.

@@ -1,8 +1,8 @@
 # ai_autonomous_development
 
-Autonomous engineering system for Kotlin, Java, and React. One contract drives Grok Build (formerly Cursor), Claude, Codex, Copilot, Gemini, Jules, and Windsurf. The host model does the work. This repository tells it how.
+Autonomous engineering system for Kotlin, Java, React, Rust, Python, and Go. One contract drives Grok Build (formerly Cursor), Claude, Codex, Copilot, Gemini, Jules, and Windsurf. The host model does the work. This repository tells it how.
 
-Kotlin stays a primary stack: null safety, structured concurrency, constructor injection, and clean-architecture boundaries. Java and React sit beside it. Adding a stack does not port Kotlin to Java.
+Kotlin stays a primary stack: null safety, structured concurrency, constructor injection, and clean-architecture boundaries. Java, React, Rust, Python, and Go sit beside it. No stack is ported to another unless you ask.
 
 This repository is the framework, not a sample application. The contract is [`AGENTS.md`](AGENTS.md). This README is the operator guide: features, daily use, and configuration. The decision record is [`docs/architecture.md`](docs/architecture.md).
 
@@ -15,9 +15,9 @@ This repository is the framework, not a sample application. The contract is [`AG
 | One contract | `AGENTS.md` is the full policy. Adapter files only route to it. |
 | Automatic delivery pipeline | Seven gates run in order without pausing: architect, implementers, tests, security engineer, review analyst, rigorous review, and security review. Each gate writes its verdict to a delivery record; a failure loops back to the owning implementer; `check_delivery` decides when the work is done. |
 | Parallel implementers | Work is sized tier S, M, or L. Tier M and L split into slices with disjoint file ownership, one implementer per slice in its own worktree, merged wave by wave. |
-| Three stacks | Kotlin and Spring Boot, Java and Spring Boot, and React, each with a skill and a copyable template. |
+| Six stacks | Kotlin and Spring Boot, Java and Spring Boot, React, Rust, Python, and Go, each with a skill, an engineer agent, editor rules, and a copyable template. |
 | Skills | Procedures live only in `.agents/skills/`. Routing files name which one to read. |
-| One-gate agents | Claude, Copilot, and Gemini each have an architect, three stack engineers, an integrator, a test engineer, a security engineer, a reviewer (review analyst and final rigorous review), and diagnostics. |
+| One-gate agents | Claude, Copilot, and Gemini each have an architect, six stack engineers, an integrator, a test engineer, a security engineer, a reviewer (review analyst and final rigorous review), and diagnostics. |
 | Incident path | A log or a failing command is diagnosed before anyone edits, then fixed with a regression test. |
 | Playbooks | Ticket intake, behavior-preserving refactor, diagnostics, self-healing, and learning. |
 | ub-mode | Every code change follows First Make it Work, Then Make it Right, then Practice: TDD, root-cause fixes, behavior tests, and CRAP, duplication, and mutation gates. On by default. |
@@ -178,7 +178,7 @@ The orchestrator runs every gate in order, automatically, without waiting for yo
 
 0. **Diagnostics**, only when the task includes a log or a failing command. Read `ai/observability/diagnostics.md` and `.agents/skills/diagnostics-self-heal/SKILL.md`.
 1. **Architect**, except for a question or a small fix inside an existing boundary. Reply shape is in `.agents/skills/architecture-review/SKILL.md`. The reply sizes the work as tier S, M, or L, and includes a slice plan for M and L. `changes required` or a rejected plan stops the work.
-2. **Implement** with `kotlin-engineer`, `java-engineer`, or `react-engineer`. Existing Kotlin stays Kotlin unless you ask for a port. For tier M or L, one implementer per slice runs in parallel. See [Parallel implementers](#parallel-implementers).
+2. **Implement** with `kotlin-engineer`, `java-engineer`, `react-engineer`, `rust-engineer`, `python-engineer`, or `go-engineer`. Existing Kotlin stays Kotlin unless you ask for a port. For tier M or L, one implementer per slice runs in parallel. See [Parallel implementers](#parallel-implementers).
 
    **Integrate**, tier M or L only. The `integrator` checks each slice branch and merges wave by wave. It does not edit code.
 3. **Test** with the command in the target application's `AGENTS.md`, on the merged branch when there are slices. This framework's command is `powershell -File scripts/validate_framework.ps1`.
@@ -242,7 +242,7 @@ Goal: Implement the CreateOrder use case behind the port.
 
 - `Owns` is a comma-separated list of globs. `*` and `**` both match across directories.
 - Two globs whose fixed prefixes nest, such as `web/src/**` and `web/src/order/**`, count as overlapping. Give slices distinct directories.
-- `Agent` is `kotlin-engineer`, `java-engineer`, `react-engineer`, or `diagnostics`. `Depends` is `-` or a list of slice names.
+- `Agent` is `kotlin-engineer`, `java-engineer`, `react-engineer`, `rust-engineer`, `python-engineer`, `go-engineer`, or `diagnostics`. `Depends` is `-` or a list of slice names.
 - A `contract` slice, when present, must run alone in wave 1.
 
 The full example is `.agents/skills/parallel-delivery/PLAN_TEMPLATE.md`.
@@ -282,12 +282,21 @@ Remove the worktrees with `git worktree remove` after the reviewer accepts.
 | Kotlin and Spring Boot | `.agents/skills/kotlin-spring/SKILL.md` | `stacks/kotlin/AGENTS.template.md` | `gradlew.bat test` or `./gradlew test` |
 | Java and Spring Boot | `.agents/skills/java-spring/SKILL.md` | `stacks/java/AGENTS.template.md` | `mvn -q test`, or the Gradle test task the repo already has |
 | React | `.agents/skills/react-frontend/SKILL.md` | `stacks/react/AGENTS.template.md` | The package manager that matches the lockfile: `npm test` and `npm run build` |
+| Rust | `.agents/skills/rust-backend/SKILL.md` | `stacks/rust/AGENTS.template.md` | `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` |
+| Python | `.agents/skills/python-backend/SKILL.md` | `stacks/python/AGENTS.template.md` | The repository's linter and type checker, then `pytest` |
+| Go | `.agents/skills/go-backend/SKILL.md` | `stacks/go/AGENTS.template.md` | `gofmt -l .`, `go vet ./...`, `go test -race ./...` |
 
 JVM module boundaries are shared in `.agents/skills/jvm-clean-architecture/REFERENCE.md`. Domain stays free of Spring, JPA, and HTTP. Application owns use cases and the unit of work. Infrastructure owns persistence and clients. API maps transport and status codes. Follow the split the target repo already has.
 
 Kotlin rules the agent will enforce: no `!!`, no `runBlocking` on a request path, no `GlobalScope`, constructor injection, JUnit 5, MockK, and `runTest`. Run `detekt` or `ktlintCheck` only when that Gradle task already exists.
 
 Java rules: the Java version from the build file (21 only when the build has not chosen), constructor injection, records for DTOs, JUnit 5, and AssertJ when it is already on the classpath.
+
+Rust rules: expected failures return `Result` with typed errors, no `unwrap` or `expect` on outside values, borrow before cloning, newtypes and exhaustive `match`, no `unsafe` without a `// SAFETY:` comment, no blocking on the async runtime, no lock held across `.await`, and no detached task.
+
+Python rules: the package manager and Python version the repository already has, type hints on every signature, frozen dataclasses or pydantic models instead of untyped dicts, specific exceptions with no bare `except`, no mutable default arguments, no blocking call inside `async def`, child tasks in a `TaskGroup`, and pytest.
+
+Go rules: every error checked, wrapped with `%w`, and compared with `errors.Is` or `errors.As`; `context.Context` first and passed down; small consumer-defined interfaces; no package-level mutable state; every goroutine with an owner and an exit path; timeouts on HTTP clients and servers; table-driven tests run with `-race`.
 
 React rules: function components, the framework already in `package.json`, TypeScript kept when `tsconfig.json` exists, one server-state library, derived data computed during render, React Testing Library, and Playwright for a click-through flow.
 
@@ -363,6 +372,9 @@ Delegate one gate. Implementation, tests, and review never run in parallel on th
 | Kotlin | `kotlin-engineer.md` | `kotlin-engineer.agent.md` |
 | Java | `java-engineer.md` | `java-engineer.agent.md` |
 | React | `react-engineer.md` | `react-engineer.agent.md` |
+| Rust | `rust-engineer.md` | `rust-engineer.agent.md` |
+| Python | `python-engineer.md` | `python-engineer.agent.md` |
+| Go | `go-engineer.md` | `go-engineer.agent.md` |
 | Merge slices, tier M or L | `integrator.md` | `integrator.agent.md` |
 | Tests | `test_engineer.md` | `test-engineer.agent.md` |
 | Security: threat model, vulnerability gate, final security review | `security-engineer.md` | `security-engineer.agent.md` |
@@ -419,7 +431,7 @@ Cursor rules are path-scoped so a Kotlin file does not pull React rules:
 | `.cursor/rules/react.mdc` | `**/*.{tsx,jsx}` |
 | `.cursor/rules/rigorous-review.mdc` | When you ask for a review. It is not `alwaysApply`, and it has no file glob. |
 
-Copilot path instructions match those stacks: `.github/instructions/kotlin.instructions.md` (`**/*.kt,**/*.kts`), `java.instructions.md` (`**/*.java`), and `react.instructions.md` (`**/*.{tsx,jsx}`).
+Copilot path instructions match those stacks: `.github/instructions/kotlin.instructions.md` (`**/*.kt,**/*.kts`), `java.instructions.md` (`**/*.java`), `react.instructions.md` (`**/*.{tsx,jsx}`), `rust.instructions.md` (`**/*.rs`), `python.instructions.md` (`**/*.py`), and `go.instructions.md` (`**/*.go`). Cursor has the matching glob rules `rust.mdc`, `python.mdc`, and `go.mdc`.
 
 ### MCP
 
@@ -619,6 +631,7 @@ scripts/setup_hooks.sh
 `powershell -File scripts/validate_framework.ps1` is the test command for this repository. `bash scripts/validate_framework.sh` runs the same checks on bash. It checks that:
 
 - The contract, adapters, skills, agents, playbooks, memory files, stack templates, and scripts exist.
+- Each of Rust, Python, and Go has its skill with its key rules, a template, a Cursor rule, a Copilot instruction, and an engineer agent that point at the skill, and `check_slices` accepts its engineer.
 - Each skill's front matter `name` matches its directory and a `description` is set.
 - `AGENTS.md` names Kotlin, Java, React, and `ai_autonomous_development`, stays within 160 lines, and does not require a model runner.
 - MCP files pin Context7 `4.1.1` and Playwright `0.0.82`, contain no `@latest`, and contain no token-shaped strings.

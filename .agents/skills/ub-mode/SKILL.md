@@ -1,6 +1,6 @@
 ---
 name: ub-mode
-description: Disciplined way to write or change code - First Make it Work, Then Make it Right, then Practice. On by default for every code change in Kotlin, Java, React, or any language - implementation, refactoring, bug fixes, and tests. Use unless the user says "skip ub-mode" for that message.
+description: Disciplined way to write or change code - First Make it Work, Then Make it Right, then Practice. On by default for every code change in Kotlin, Java, React, Rust, Python, Go, or any language - implementation, refactoring, bug fixes, and tests. Use unless the user says "skip ub-mode" for that message.
 disable-model-invocation: true
 ---
 
@@ -171,8 +171,17 @@ The crapper, dryer, and mutator tools are the reference. Use the equivalent the 
 | Duplication under 0.8 | PMD CPD | jscpd |
 | Mutation | PIT (pitest) | Stryker |
 
+| Gate | Rust | Python | Go |
+| --- | --- | --- | --- |
+| CRAP under 10 | `cargo llvm-cov` or tarpaulin coverage with Clippy `cognitive_complexity` | coverage.py with Ruff `C901` or radon | `go test -cover` with gocyclo or the golangci-lint complexity linters |
+| Duplication under 0.8 | jscpd | jscpd or Pylint `duplicate-code` | dupl |
+| Mutation | cargo-mutants | mutmut or Cosmic Ray | Gremlins or go-mutesting |
+
 ## TDD per stack
 
 * Kotlin: JUnit 5, MockK, `runTest`. Run `./gradlew test` or `gradlew.bat test` after each meaningful increment.
 * Java: JUnit 5, AssertJ when present. Run `mvn -q test` or the Gradle test task.
 * React: React Testing Library through the user's view of the component. Run the lockfile's test command.
+* Rust: unit tests beside the code, integration tests in `tests/`. Run `cargo test` after each meaningful increment.
+* Python: pytest with fixtures and `parametrize`. Run `pytest`.
+* Go: table-driven tests with `t.Run`. Run `go test -race ./...`.
