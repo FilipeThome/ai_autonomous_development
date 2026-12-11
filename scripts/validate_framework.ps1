@@ -128,7 +128,8 @@ $skills = @(
     "twelve-factor",
     "cybersecurity",
     "review-analysis",
-    "security-review"
+    "security-review",
+    "engineering-principles"
 )
 
 foreach ($name in $skills) {
@@ -495,6 +496,15 @@ foreach ($agent in @(".claude/agents/reviewer.md", ".github/agents/reviewer.agen
 if ((Get-Content -LiteralPath (Join-Path $root ".agents/skills/cybersecurity/SKILL.md") -Raw) -notmatch "security-review/SKILL\.md") {
     throw "cybersecurity must own the final security review"
 }
+
+$principles = Get-Content -LiteralPath (Join-Path $root ".agents/skills/engineering-principles/PRINCIPLES.md") -Raw
+foreach ($needle in @("DES-SRP", "DES-DRY", "DES-KISS", "DES-YAGNI", "DES-LOD", "DES-TDA", "DES-CQS", "DES-GRASP", "DES-CUPID", "ARC-DEP", "TST-FIRST", "SEC-LP", "COL-SMALL", "Tensions and resolutions")) {
+    if ($principles -notmatch [regex]::Escape($needle)) { throw "PRINCIPLES.md missing $needle" }
+}
+foreach ($skill in @("architecture-review", "kotlin-spring", "java-spring", "react-frontend", "review-analysis", "rigorous-review", "cybersecurity", "autonomous-delivery")) {
+    if ((Get-Content -LiteralPath (Join-Path $root ".agents/skills/$skill/SKILL.md") -Raw) -notmatch "engineering-principles") { throw "$skill must link engineering-principles" }
+}
+if ((Get-Content -LiteralPath (Join-Path $root "AGENTS.md") -Raw) -notmatch "engineering-principles") { throw "AGENTS.md must name engineering-principles" }
 
 & (Join-Path $root "scripts/sync_hosts.ps1") -Check | Out-Null
 

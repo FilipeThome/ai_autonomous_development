@@ -16,6 +16,7 @@ Discovered from `.agents/skills/`. This index is name and when, not the procedur
 | `token-economy` | Shell output, repeated scans, cache, memory, or RTK |
 | `rigorous-review` | A code review or a security review, any language |
 | `ub-mode` | Every code change: First Make it Work, Then Make it Right, Practice |
+| `engineering-principles` | Every gate: SOLID, DRY, KISS, YAGNI, Law of Demeter, GRASP, CUPID, and more, with IDs findings cite |
 | `architecture-patterns` | Architecture gate: every style and pattern; the architect decides after the requirements |
 | `design-patterns` | Every implement gate: Gang of Four and beyond; the implementer decides |
 | `clean-code` | Every code change: SOLID, Clean Architecture, Clean Code |

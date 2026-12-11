@@ -14,6 +14,7 @@ Analyze the requirements first, then choose. Read with this skill:
 
 - `.agents/skills/architecture-patterns/SKILL.md`: how to decide, and the `Requirements`, `Forces`, `Style`, `Patterns`, `Rejected`, `Fitness`, `Twelve-factor`, and `Security` lines. The catalog of every style is `STYLES.md`; integration, data, resilience, security, and migration patterns are in `CATALOG.md`.
 - `.agents/skills/clean-code/SKILL.md`: the dependency rule and the component principles for module boundaries.
+- `.agents/skills/engineering-principles/SKILL.md`: the Architecture, Security, and module-level Design principles. Name the principles that drove the decision in `Forces` and the ones traded away in `Rejected`, by ID.
 - `.agents/skills/twelve-factor/SKILL.md`: for every deployable service or frontend.
 - `.agents/skills/ub-mode/SKILL.md`: the design must let implementers work test-first in small verified units; reject a plan that cannot.
 - For security-relevant work (authentication, authorization, personal data, external input, a new dependency or integration, an LLM or agent), ask the `security-engineer` for a threat model before approving. The procedure is `.agents/skills/cybersecurity/SKILL.md`.
