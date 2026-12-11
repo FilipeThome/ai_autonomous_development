@@ -1,6 +1,6 @@
 ---
 name: autonomous-delivery
-description: Runs the full delivery pipeline for a feature, bugfix, or ticket across Kotlin, Java, and React - architect, implementers (parallel on disjoint slices), tests, security engineer, review analyst, then a final rigorous review and security review - with a delivery record that proves every gate passed in order. Use when the user asks to deliver, implement, fix, or finish a change.
+description: Runs the full delivery pipeline for a feature, bugfix, or ticket across Kotlin, Java, React, Rust, Python, and Go - architect, implementers (parallel on disjoint slices), tests, security engineer, review analyst, then a final rigorous review and security review - with a delivery record that proves every gate passed in order. Use when the user asks to deliver, implement, fix, or finish a change.
 ---
 
 # autonomous-delivery

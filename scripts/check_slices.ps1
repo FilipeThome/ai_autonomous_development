@@ -84,8 +84,8 @@ if ($cap -gt 0 -and $names.Count -gt $cap) { $errors.Add("Tier $tier allows $cap
 
 foreach ($name in $names) {
     $s = $slices[$name]
-    if ($s.Agent -notin @("kotlin-engineer", "java-engineer", "react-engineer", "diagnostics")) {
-        $errors.Add("Slice ${name}: Agent must be kotlin-engineer, java-engineer, react-engineer, or diagnostics")
+    if ($s.Agent -notin @("kotlin-engineer", "java-engineer", "react-engineer", "rust-engineer", "python-engineer", "go-engineer", "diagnostics")) {
+        $errors.Add("Slice ${name}: Agent must be kotlin-engineer, java-engineer, react-engineer, rust-engineer, python-engineer, go-engineer, or diagnostics")
     }
     if (-not $s.Owns) { $errors.Add("Slice ${name}: Owns is empty") }
     if (-not $s.Depends) { $errors.Add("Slice ${name}: Depends is missing (use -)") }

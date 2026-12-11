@@ -19,6 +19,21 @@ $required = @(
     ".github/instructions/kotlin.instructions.md",
     ".github/instructions/java.instructions.md",
     ".github/instructions/react.instructions.md",
+    ".github/instructions/rust.instructions.md",
+    ".github/instructions/python.instructions.md",
+    ".github/instructions/go.instructions.md",
+    ".cursor/rules/rust.mdc",
+    ".cursor/rules/python.mdc",
+    ".cursor/rules/go.mdc",
+    "stacks/rust/AGENTS.template.md",
+    "stacks/python/AGENTS.template.md",
+    "stacks/go/AGENTS.template.md",
+    ".claude/agents/rust-engineer.md",
+    ".claude/agents/python-engineer.md",
+    ".claude/agents/go-engineer.md",
+    ".github/agents/rust-engineer.agent.md",
+    ".github/agents/python-engineer.agent.md",
+    ".github/agents/go-engineer.agent.md",
     ".cursor/rules/orchestrator.mdc",
     ".cursor/rules/kotlin-spring.mdc",
     ".cursor/rules/java.mdc",
@@ -116,6 +131,9 @@ $skills = @(
     "kotlin-spring",
     "java-spring",
     "react-frontend",
+    "rust-backend",
+    "python-backend",
+    "go-backend",
     "diagnostics-self-heal",
     "token-economy",
     "rigorous-review",
@@ -323,7 +341,7 @@ foreach ($name in @("architecture-patterns", "design-patterns", "clean-code", "t
         throw "CLAUDE.md must index $name"
     }
 }
-foreach ($skill in @("kotlin-spring", "java-spring", "react-frontend")) {
+foreach ($skill in @("kotlin-spring", "java-spring", "react-frontend", "rust-backend", "python-backend", "go-backend")) {
     $skillText = Get-Text ".agents/skills/$skill/SKILL.md"
     foreach ($name in @("ub-mode", "clean-code", "design-patterns", "architecture-patterns", "cybersecurity")) {
         if ($skillText -notmatch [regex]::Escape(".agents/skills/$name/")) {
@@ -501,7 +519,7 @@ $principles = Get-Content -LiteralPath (Join-Path $root ".agents/skills/engineer
 foreach ($needle in @("DES-SRP", "DES-DRY", "DES-KISS", "DES-YAGNI", "DES-LOD", "DES-TDA", "DES-CQS", "DES-GRASP", "DES-CUPID", "ARC-DEP", "TST-FIRST", "SEC-LP", "COL-SMALL", "Tensions and resolutions")) {
     if ($principles -notmatch [regex]::Escape($needle)) { throw "PRINCIPLES.md missing $needle" }
 }
-foreach ($skill in @("architecture-review", "kotlin-spring", "java-spring", "react-frontend", "review-analysis", "rigorous-review", "cybersecurity", "autonomous-delivery")) {
+foreach ($skill in @("architecture-review", "kotlin-spring", "java-spring", "react-frontend", "rust-backend", "python-backend", "go-backend", "review-analysis", "rigorous-review", "cybersecurity", "autonomous-delivery")) {
     if ((Get-Content -LiteralPath (Join-Path $root ".agents/skills/$skill/SKILL.md") -Raw) -notmatch "engineering-principles") { throw "$skill must link engineering-principles" }
 }
 if ((Get-Content -LiteralPath (Join-Path $root "AGENTS.md") -Raw) -notmatch "engineering-principles") { throw "AGENTS.md must name engineering-principles" }
@@ -518,6 +536,35 @@ foreach ($needle in @("sync_hosts.sh", "validate_framework.ps1")) {
 $workflow = Join-Path $root ".github/workflows/validate.yml"
 if ((Test-Path -LiteralPath $workflow) -and ((Get-Content -LiteralPath $workflow -Raw) -notmatch "validate_framework\.ps1")) {
     throw "CI must run the PowerShell validator"
+}
+
+$stackNeedles = @{
+    "rust"   = @("unwrap", "// SAFETY:", "spawn_blocking", "cargo clippy")
+    "python" = @("Type hints", 'bare `except`', "TaskGroup", "pytest")
+    "go"     = @("%w", "errors.Is", "context.Context", "go test -race")
+}
+$claudeIndexText = Get-Content -LiteralPath (Join-Path $root "CLAUDE.md") -Raw
+$agentsText = Get-Content -LiteralPath (Join-Path $root "AGENTS.md") -Raw
+foreach ($stack in @("rust", "python", "go")) {
+    $skillPath = ".agents/skills/$stack-backend/SKILL.md"
+    foreach ($file in @(".cursor/rules/$stack.mdc", ".github/instructions/$stack.instructions.md", ".claude/agents/$stack-engineer.md", ".github/agents/$stack-engineer.agent.md")) {
+        if ((Get-Content -LiteralPath (Join-Path $root $file) -Raw) -notmatch [regex]::Escape($skillPath)) { throw "$file must point at $skillPath" }
+    }
+    if ($claudeIndexText -notmatch [regex]::Escape("``$stack-engineer``")) { throw "CLAUDE.md must name $stack-engineer" }
+    if ($agentsText -notmatch [regex]::Escape("stacks/$stack/AGENTS.template.md")) { throw "AGENTS.md must list the $stack template" }
+    $stackSkill = Get-Content -LiteralPath (Join-Path $root $skillPath) -Raw
+    foreach ($needle in $stackNeedles[$stack]) {
+        if ($stackSkill -notmatch [regex]::Escape($needle)) { throw "$stack skill missing $needle" }
+    }
+}
+$goPlan = Join-Path ([System.IO.Path]::GetTempPath()) "check_slices_go_$PID.md"
+try {
+    (Get-Content -LiteralPath (Join-Path $root ".agents/skills/parallel-delivery/PLAN_TEMPLATE.md") -Raw) -replace "Agent: react-engineer", "Agent: go-engineer" | Set-Content -LiteralPath $goPlan
+    & $checkSlices -Plan $goPlan | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "check_slices must accept go-engineer" }
+}
+finally {
+    Remove-Item -LiteralPath $goPlan -ErrorAction SilentlyContinue
 }
 
 Write-Output "Framework validation passed."

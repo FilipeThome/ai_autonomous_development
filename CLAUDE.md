@@ -9,6 +9,9 @@ Discovered from `.agents/skills/`. This index is name and when, not the procedur
 | `kotlin-spring` | Kotlin, Gradle Kotlin DSL, coroutines, Spring Kotlin |
 | `java-spring` | Java, Maven or Gradle, Spring Java |
 | `react-frontend` | React, JSX, TSX, hooks |
+| `rust-backend` | Rust, Cargo, Tokio, axum, serde |
+| `python-backend` | Python, pyproject, FastAPI, Django, asyncio |
+| `go-backend` | Go, go.mod, goroutines, net/http, gRPC |
 | `architecture-review` | Large work, before code |
 | `parallel-delivery` | Tier M or L, a `split` or `blocked` reply, or merging slices |
 | `autonomous-delivery` | A ticket, the test gate, or the review gate |
@@ -36,6 +39,9 @@ Delegate one gate in `.claude/agents/`. Each implementer writes only the files i
 | Kotlin | `kotlin-engineer` |
 | Java | `java-engineer` |
 | React | `react-engineer` |
+| Rust | `rust-engineer` |
+| Python | `python-engineer` |
+| Go | `go-engineer` |
 | Merge slices, tier M or L | `integrator` |
 | Tests | `test-engineer` |
 | Security: threat model, vulnerability gate after tests, final security review | `security-engineer` |

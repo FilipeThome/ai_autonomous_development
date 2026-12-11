@@ -19,7 +19,7 @@ if ($LogFile) {
 Write-Output "0b. record - copy .agents/skills/autonomous-delivery/RECORD_TEMPLATE.md to .agents/runs/<task-id>.md; write the request and acceptance criteria"
 Write-Output "1. architect - analyze requirements, choose style and patterns (.agents/skills/architecture-patterns), approve boundaries; threat model when security-relevant"
 Write-Output "1b. size - tier S has one implementer; tier M or L needs a slice plan (.agents/skills/parallel-delivery/SKILL.md)"
-Write-Output "2. implement - kotlin-engineer, java-engineer, or react-engineer. Keep existing Kotlin."
+Write-Output "2. implement - kotlin-engineer, java-engineer, react-engineer, rust-engineer, python-engineer, or go-engineer. Keep existing Kotlin; no stack is ported to another."
 if ($Plan) {
     & (Join-Path $PSScriptRoot "check_slices.ps1") -Plan $Plan -Waves
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

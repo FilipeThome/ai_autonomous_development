@@ -1,6 +1,6 @@
 # ai_autonomous_development
 
-Model-neutral engineering system for Kotlin, Java, and React. Cursor, Claude, Codex, Copilot, Gemini, and Jules follow this file. Adapter files must not restate it.
+Model-neutral engineering system for Kotlin, Java, React, Rust, Python, and Go. Cursor, Claude, Codex, Copilot, Gemini, and Jules follow this file. Adapter files must not restate it.
 
 ## Before coding
 
@@ -32,11 +32,14 @@ Every role (architect, implementers, test engineer, security engineer, reviewer,
 
 ## Stacks
 
-Kotlin, Java, and React are first-class. Copy a template to the target application root as `AGENTS.md`:
+Kotlin, Java, React, Rust, Python, and Go are first-class. Copy a template to the target application root as `AGENTS.md`:
 
 - `stacks/kotlin/AGENTS.template.md`
 - `stacks/java/AGENTS.template.md`
 - `stacks/react/AGENTS.template.md`
+- `stacks/rust/AGENTS.template.md`
+- `stacks/python/AGENTS.template.md`
+- `stacks/go/AGENTS.template.md`
 
 Those templates are not contracts for this repository. Build and test commands live there.
 

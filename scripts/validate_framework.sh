@@ -15,6 +15,13 @@ required=(
   .github/instructions/kotlin.instructions.md
   .github/instructions/java.instructions.md
   .github/instructions/react.instructions.md
+  .github/instructions/rust.instructions.md .github/instructions/python.instructions.md
+  .github/instructions/go.instructions.md
+  .cursor/rules/rust.mdc .cursor/rules/python.mdc .cursor/rules/go.mdc
+  stacks/rust/AGENTS.template.md stacks/python/AGENTS.template.md stacks/go/AGENTS.template.md
+  .claude/agents/rust-engineer.md .claude/agents/python-engineer.md .claude/agents/go-engineer.md
+  .github/agents/rust-engineer.agent.md .github/agents/python-engineer.agent.md
+  .github/agents/go-engineer.agent.md
   .cursor/rules/orchestrator.mdc .cursor/rules/kotlin-spring.mdc
   .cursor/rules/java.mdc .cursor/rules/react.mdc
   .cursor/rules/rigorous-review.mdc .cursor/rules/ub-mode.mdc .cursor/rules/security.mdc
@@ -61,6 +68,7 @@ done
 
 skills=(
   autonomous-delivery architecture-review kotlin-spring java-spring
+  rust-backend python-backend go-backend
   react-frontend diagnostics-self-heal token-economy rigorous-review
   parallel-delivery ub-mode caveman
   architecture-patterns design-patterns clean-code twelve-factor cybersecurity
@@ -135,7 +143,7 @@ for name in architecture-patterns design-patterns clean-code twelve-factor cyber
     [[ "$name" == design-patterns ]] || fail "architecture-review must link $name"
   grep -q "\`$name\`" CLAUDE.md || fail "CLAUDE.md must index $name"
 done
-for skill in kotlin-spring java-spring react-frontend; do
+for skill in kotlin-spring java-spring react-frontend rust-backend python-backend go-backend; do
   for name in ub-mode clean-code design-patterns architecture-patterns cybersecurity; do
     grep -q "\.agents/skills/$name/" ".agents/skills/$skill/SKILL.md" || fail "$skill must link $name"
   done
@@ -287,7 +295,7 @@ ep=.agents/skills/engineering-principles
 for needle in DES-SRP DES-DRY DES-KISS DES-YAGNI DES-LOD DES-TDA DES-CQS DES-GRASP DES-CUPID ARC-DEP TST-FIRST SEC-LP COL-SMALL "Tensions and resolutions"; do
   grep -Fq "$needle" "$ep/PRINCIPLES.md" || fail "PRINCIPLES.md missing $needle"
 done
-for skill in architecture-review kotlin-spring java-spring react-frontend review-analysis rigorous-review cybersecurity autonomous-delivery; do
+for skill in architecture-review kotlin-spring java-spring react-frontend rust-backend python-backend go-backend review-analysis rigorous-review cybersecurity autonomous-delivery; do
   grep -q "engineering-principles" ".agents/skills/$skill/SKILL.md" || fail "$skill must link engineering-principles"
 done
 grep -q "engineering-principles" AGENTS.md || fail "AGENTS.md must name engineering-principles"
@@ -299,5 +307,26 @@ grep -q "sync_hosts.sh" .githooks/pre-commit || fail "pre-commit must sync the h
 grep -q "validate_framework.ps1" .githooks/pre-commit || fail "pre-commit must run the PowerShell validator"
 [[ ! -f .github/workflows/validate.yml ]] || grep -q "validate_framework.ps1" .github/workflows/validate.yml ||
   fail "CI must run the PowerShell validator"
+
+for stack in rust python go; do
+  skill=".agents/skills/$stack-backend/SKILL.md"
+  for file in ".cursor/rules/$stack.mdc" ".github/instructions/$stack.instructions.md" \
+    ".claude/agents/$stack-engineer.md" ".github/agents/$stack-engineer.agent.md"; do
+    grep -Fq "$skill" "$file" || fail "$file must point at $skill"
+  done
+  grep -q "\`$stack-engineer\`" CLAUDE.md || fail "CLAUDE.md must name $stack-engineer"
+  grep -Fq "stacks/$stack/AGENTS.template.md" AGENTS.md || fail "AGENTS.md must list the $stack template"
+done
+for needle in "unwrap" "// SAFETY:" "spawn_blocking" "cargo clippy"; do
+  grep -Fq "$needle" .agents/skills/rust-backend/SKILL.md || fail "rust skill missing $needle"
+done
+for needle in "Type hints" "bare \`except\`" "TaskGroup" "pytest"; do
+  grep -Fq "$needle" .agents/skills/python-backend/SKILL.md || fail "python skill missing $needle"
+done
+for needle in "%w" "errors.Is" "context.Context" "go test -race"; do
+  grep -Fq "$needle" .agents/skills/go-backend/SKILL.md || fail "go skill missing $needle"
+done
+sed 's/Agent: react-engineer/Agent: go-engineer/' "$template" >"$tmp/go-plan.md"
+bash "$check" -Plan "$tmp/go-plan.md" >/dev/null 2>&1 || fail "check_slices must accept go-engineer"
 
 echo "Framework validation passed."

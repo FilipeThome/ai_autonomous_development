@@ -33,7 +33,7 @@ Analyze the requirements first, then choose. Read with this skill:
 
 ```text
 Decision: approved | changes required
-Stack: kotlin | java | react | mixed
+Stack: kotlin | java | react | rust | python | go | mixed
 Boundaries: which modules may change
 Data flow: who calls whom
 Unchanged: what this change must not rewrite
