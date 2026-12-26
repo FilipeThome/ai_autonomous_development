@@ -25,6 +25,16 @@ Gates are sequential. Only implementers run in parallel, and only on slices whos
 
 Every role (architect, implementers, test engineer, security engineer, reviewer, integrator) follows `engineering-principles`: SOLID, DRY, KISS, YAGNI, separation of concerns, Law of Demeter, tell don't ask, CQS, GRASP, CUPID, and the architecture, testing, security, and collaboration principles, each with an ID that findings cite. The architect and every implementer also apply, through the skills they already read: `ub-mode` (workflow), `clean-code` (SOLID, Clean Architecture, Clean Code), `design-patterns` (Gang of Four and beyond; the implementer picks the pattern), `architecture-patterns` (every style; the architect picks), `twelve-factor` (deployables), and `cybersecurity` (OWASP Top 10:2025, for the security engineer and any trust-boundary change).
 
+## Writing
+
+This applies to every text an agent writes: code comments, commit messages, pull requests, reviews, docs, delivery records, and replies. When Caveman is on, it sets the sentence style of replies only.
+
+Write the way an experienced engineer explains a change to a colleague. Use complete sentences, plain words, and exact technical terms. State what changed, why, and how it was proved. Leave out filler, praise, slogans, and emoji.
+
+Do not use `-`, an en dash, or an em dash as punctuation, and do not write commit or pull request bodies as dash lists. Use a comma, a colon, parentheses, or a new sentence. Reword a compound when it reads naturally without the hyphen. The character stays only where something else requires it: code, commands, flags, paths, identifiers, proper names, quoted text, commit trailers, standard spelling, and Markdown syntax in files.
+
+Existing text changes only when the task already touches it.
+
 ## Modes
 
 - ub-mode is on for every code change. Implementers follow `.agents/skills/ub-mode/SKILL.md` inside the gates above. The user can skip it for one message with "skip ub-mode". It never commits or pushes unless the user asks.

@@ -167,7 +167,7 @@ if ($agentLines.Count -gt 160) {
     throw "AGENTS.md has $($agentLines.Count) lines (max 160)"
 }
 $agentText = $agentLines -join "`n"
-foreach ($word in @("Kotlin", "Java", "React", "ai_autonomous_development", "ub-mode", "caveman.local.md")) {
+foreach ($word in @("Kotlin", "Java", "React", "ai_autonomous_development", "ub-mode", "caveman.local.md", "## Writing")) {
     if ($agentText -notmatch $word) {
         throw "AGENTS.md missing $word"
     }

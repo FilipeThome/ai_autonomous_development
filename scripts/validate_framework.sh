@@ -88,7 +88,7 @@ grep -Eq '^\*\.sh[[:space:]]+text[[:space:]]+eol=lf' .gitattributes ||
   fail ".gitattributes must keep *.sh on LF"
 
 [[ "$(wc -l < AGENTS.md | tr -d ' ')" -le 160 ]] || fail "AGENTS.md exceeds 160 lines"
-for word in Kotlin Java React ai_autonomous_development ub-mode caveman.local.md; do
+for word in Kotlin Java React ai_autonomous_development ub-mode caveman.local.md "## Writing"; do
   grep -q "$word" AGENTS.md || fail "AGENTS.md missing $word"
 done
 ! grep -q "AI_RUNNER" AGENTS.md || fail "AGENTS.md must not require a model runner"
