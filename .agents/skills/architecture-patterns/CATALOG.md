@@ -28,7 +28,7 @@ Patterns that sit inside or between the styles in [STYLES.md](STYLES.md). Each l
 
 - **Ports and adapters** — inbound ports (use cases) and outbound ports (repositories, clients) owned by the core.
 - **Vertical slice** — one folder per feature holding its endpoint, handler, and data access — use when features rarely share logic — avoid when strong domain rules cut across features.
-- **Command Query Responsibility Segregation (CQRS)** — separate write model and read model — use when read and write shapes or loads diverge — avoid as a default.
+- **Command Query Responsibility Segregation (CQRS)** — separate write model and read model — use when read and write shapes or loads diverge — avoid as a default. Levels and rules: [CQRS.md](CQRS.md).
 - **Command bus and mediator** — dispatch commands or queries to handlers — use when cross-cutting behavior (validation, transactions, auditing) wraps every handler — avoid when it only adds indirection.
 - **Humble object** — keep logic out of hard-to-test boundaries (UI, controllers, schedulers) — always.
 

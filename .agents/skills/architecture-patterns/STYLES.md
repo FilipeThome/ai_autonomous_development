@@ -170,7 +170,8 @@ The architect reads the requirements first, then the matrix. A signal suggests c
 | Many independent reactions to one business fact | Event-driven (broker topology) |
 | A long multi-step business process with failures and retries | Event-driven (mediator) or a workflow engine with a saga |
 | Audit of every change is the product | Event sourcing, or an append-only audit log if replay is not needed |
-| Reads far outnumber writes or need a different shape | CQRS with materialized views |
+| Reads far outnumber writes or need a different shape | One model with a cache or replica, then CQRS at the level [CQRS.md](CQRS.md) supports |
+| Huge system with high throughput | Evaluate each module with [CQRS.md](CQRS.md); for write load, also partitioning and queue-based load leveling |
 | Per-customer variation or third-party extensions | Microkernel |
 | Batch or streaming transformation | Pipeline, stream processing, Kappa |
 | Strict availability and blast-radius targets at scale | Cell-based, deployment stamps |

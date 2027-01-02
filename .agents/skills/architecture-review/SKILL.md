@@ -27,6 +27,7 @@ Analyze the requirements first, then choose. Read with this skill:
 - The new dependency has a caller and no duplicate of an existing library.
 - The test boundary is named (unit, slice, or UI).
 - The style and patterns answer named forces from the requirements, and the rejected options are recorded.
+- A huge or high-throughput system has a `CQRS` line per evaluated module, backed by numbers, as `.agents/skills/architecture-patterns/CQRS.md` requires.
 - Security-relevant work has a threat model with no open critical or high threat.
 
 ## Reply in this shape
