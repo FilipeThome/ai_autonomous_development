@@ -318,7 +318,7 @@ Skills stay in `.agents/skills/` only. They are not copied into `.claude/skills/
 | `ub-mode` | Every code change. On by default |
 | `caveman` | `.agents/caveman.local.md` exists, or the user asks for brief replies |
 | `engineering-principles` | Every gate. `PRINCIPLES.md` has each principle's ID, rule, how to apply it, the violation signal reviewers cite, and how to resolve tensions |
-| `architecture-patterns` | Architecture gate. `STYLES.md` has every style, a quality-attribute matrix, and requirement signals; `CATALOG.md` has the patterns. The architect decides |
+| `architecture-patterns` | Architecture gate. `STYLES.md` has every style, a quality-attribute matrix, and requirement signals; `CATALOG.md` has the patterns; `CQRS.md` has the rules for splitting reads from writes in high-throughput systems. The architect decides |
 | `design-patterns` | Every implement gate. `GOF.md` has the 23 Gang of Four patterns; `BEYOND_GOF.md` the rest and the anti-patterns. The implementer decides |
 | `clean-code` | Every code change: SOLID, Clean Architecture, Clean Code, component principles |
 | `twelve-factor` | Deployable services and frontends |

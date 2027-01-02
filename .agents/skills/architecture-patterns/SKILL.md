@@ -12,6 +12,7 @@ The architect owns the choice. This skill gives the options and the trade-offs; 
 
 - [STYLES.md](STYLES.md): every architecture style, with a quality-attribute matrix and a table from requirement signals to candidates.
 - [CATALOG.md](CATALOG.md): domain, integration, data, resilience, frontend, and migration patterns.
+- [CQRS.md](CQRS.md): when to split reads from writes, at which level, and the rules once adopted. Required reading when the requirements describe a huge or high-throughput system.
 
 Read only the sections the change needs.
 
@@ -34,7 +35,7 @@ These are starting points, not rules. The architect moves off one when a force i
 | Deployment unit | Modular monolith, one deployable, modules with enforced boundaries | A module needs independent deploys, scaling, a different runtime, or a separate team cadence |
 | Inside a module | Hexagonal (ports and adapters) with the dependency rule from `clean-code` | The module is plain CRUD with no rules; then a thin layered module is fine |
 | Domain model | Entities and value objects with invariants in the type | Rules span several objects that must change together; then add an aggregate |
-| Reads and writes | One model | Read shape and write shape diverge, or reads dwarf writes; then CQRS on that module only |
+| Reads and writes | One model | Read shape and write shape diverge, or one model misses a throughput or latency target; then the lowest sufficient level in [CQRS.md](CQRS.md), on that module only |
 | Module integration | In-process call through a port | The callee must not block the caller, or several modules react to one fact; then a domain event |
 | Cross-service consistency | Avoid it: keep the invariant inside one service | It cannot be avoided; then saga with compensations and the outbox |
 | State history | Current state in tables, plus an audit trail when required | The history itself is the product (ledger, compliance replay); then event sourcing |
@@ -78,7 +79,7 @@ Twelve-factor: factors this change touches, or none
 Security: threat model from security-engineer, or "not needed" with the reason
 ```
 
-A decision that changes the style, or adds a service, a broker, CQRS, or event sourcing, without `Forces` and `Rejected` lines is `changes required`.
+A decision that changes the style, or adds a service, a broker, CQRS, or event sourcing, without `Forces` and `Rejected` lines is `changes required`. So is a decision for a huge or high-throughput system without the `CQRS` line from [CQRS.md](CQRS.md).
 
 ## Sources
 

@@ -148,7 +148,7 @@ for skill in kotlin-spring java-spring react-frontend rust-backend python-backen
     grep -q "\.agents/skills/$name/" ".agents/skills/$skill/SKILL.md" || fail "$skill must link $name"
   done
 done
-for file in STYLES.md CATALOG.md; do
+for file in STYLES.md CATALOG.md CQRS.md; do
   [[ -f ".agents/skills/architecture-patterns/$file" ]] || fail "architecture-patterns missing $file"
 done
 for needle in Layered Hexagonal "Modular monolith" Microservices "Event-driven" "Space-based" Serverless "Cell-based" Microkernel "Requirement signals"; do

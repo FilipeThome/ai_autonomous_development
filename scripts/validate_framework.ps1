@@ -43,6 +43,7 @@ $required = @(
     ".cursor/rules/security.mdc",
     ".agents/skills/architecture-patterns/STYLES.md",
     ".agents/skills/architecture-patterns/CATALOG.md",
+    ".agents/skills/architecture-patterns/CQRS.md",
     ".agents/skills/design-patterns/GOF.md",
     ".agents/skills/design-patterns/BEYOND_GOF.md",
     ".agents/skills/cybersecurity/OWASP_TOP10_2025.md",
